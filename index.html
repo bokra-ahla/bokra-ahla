@@ -368,6 +368,18 @@ async function loadAdmin(){
   const mem = await db.ref("members").once("value");
   S.allMembers = await snapToList(mem);
 }
+const DEF_SERVICES = ["دورات تدريبية متخصصة","استشارات مهنية","ورش عمل بحثية","تطوير المحتوى العلمي","دعم الأفكار الناشئة","تسريع التعلم والنمو","اكتساب مهارات المستقبل","مشروع سند (SND)"];
+function servicesList(){
+  const w = S.content && S.content.services; let a = typeof w==="string" ? w.split("\n") : DEF_SERVICES;
+  a = a.map(x=>x.trim()).filter(Boolean); return a.length ? a : DEF_SERVICES;
+}
+function vServices(){
+  const lg = document.querySelector(".hd .logo");
+  return `<section style="padding-top:0"><div class="wrap">
+    <div class="sec-t">خدمات المركز</div>
+    <div class="grid" style="margin-top:12px">${servicesList().map(x=>`<div class="card" style="display:flex;align-items:center;gap:12px;padding:14px 16px"><span style="color:var(--gold);font-size:1.3rem">✦</span><b style="color:var(--teal-dark)">${esc(x)}</b></div>`).join("")}</div>
+  </div></section>`;
+}
 function wisdomList(){
   const w = S.siteCfg.WISDOM; let a = Array.isArray(w) ? w : (typeof w==="string" ? w.split("\n") : CONFIG.WISDOM);
   a = a.map(x=>String(x).trim()).filter(Boolean); return a.length ? a : CONFIG.WISDOM;
@@ -484,6 +496,8 @@ function vHome(){
     <p style="max-width:680px;line-height:1.9">مركز بكرة أحلى للتدريب والاستشارات في طنطا، وبتديره ${esc(CONFIG.DOCTOR_NAME)}. المركز بينظم مؤتمرات تدريبية، منها مؤتمر في التربية الخاصة والتأهيل النفسي والتربوي بالتعاون مع أكاديمية لذوي الاحتياجات الخاصة.</p>
     <p style="max-width:680px;line-height:1.9">وبتشارك ${esc(CONFIG.DOCTOR_NAME)} فيديوهات قصيرة في سلسلة «حكمة في دقيقة». تابعها على <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">فيسبوك</a>.</p>
   </div></section>
+
+  ${vServices()}
 
   <section style="padding-top:0"><div class="wrap">
     <div class="sec-t">تواصل معانا</div>
@@ -959,12 +973,12 @@ async function ensureInit(kind){
   await db.ref().update(up); await loadSiteCfg();
 }
 function cmTabs(){
-  const t=[["courses","الكورسات"],["resources","الملفات المجانية"],["wisdom","حكمة اليوم"]];
+  const t=[["courses","الكورسات"],["resources","الملفات المجانية"],["services","خدمات المركز"],["wisdom","حكمة اليوم"]];
   return `<div class="tabs" style="margin-bottom:14px">${t.map(x=>`<button class="${cmSub===x[0]?'on':''}" onclick="cmSub='${x[0]}';EC=null;ER=null;route()">${x[1]}</button>`).join("")}</div>`;
 }
 function adminContent(){
   return `<div class="card" style="margin-bottom:14px"><small style="color:var(--muted)">من هنا تضيف وتعدّل وتحذف كل المحتوى. الفيديوهات بتتحط كرابط يوتيوب (غير مدرج). الملفات (PDF أو كتب أو صور) لحد 5 ميجا للملف.</small></div>` + cmTabs() +
-    (cmSub==="courses" ? (EC ? courseForm() : courseList()) : cmSub==="resources" ? (ER ? resForm() : resList()) : wisdomForm());
+    (cmSub==="courses" ? (EC ? courseForm() : courseList()) : cmSub==="resources" ? (ER ? resForm() : resList()) : cmSub==="services" ? servicesForm() : wisdomForm());
 }
 /* courses */
 function courseList(){
@@ -1077,6 +1091,15 @@ async function resSave(){
     (ER._drop||[]).forEach(dropFile);
     ER=null; await loadSiteCfg(); route(); toast("اتحفظ ✓");
   }catch(e){ toast("حصل خطأ في الحفظ"); }
+}
+/* services */
+function servicesForm(){
+  return `<div class="card"><h3>خدمات المركز</h3><div class="desc">سطر لكل خدمة. بتظهر في الصفحة الرئيسية.</div>
+    <div class="field"><textarea id="svList" rows="9">${esc(servicesList().join("\n"))}</textarea></div>
+    <button class="btn pri" onclick="saveServices()">حفظ</button></div>`;
+}
+async function saveServices(){
+  try{ await db.ref("content/services").set(document.getElementById("svList").value); S.content = (await db.ref("content").once("value")).val() || {}; route(); toast("اتحفظت ✓"); }catch(e){ toast("حصل خطأ"); }
 }
 /* wisdom */
 function wisdomForm(){
