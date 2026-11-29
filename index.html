@@ -142,6 +142,7 @@ const CONFIG = {
 
   // 📞 التواصل
   WHATSAPP: "201041929547",
+  FACEBOOK: "https://www.facebook.com/share/1FLCrGxiUi/",
 
   // 👑 حساب الإدارة (بريد مدير المركز)
   ADMIN_EMAIL: "bokraahla.sara@gmail.com",
@@ -295,7 +296,7 @@ function nav(){
   document.getElementById("hDoc").textContent = CONFIG.DOCTOR_NAME + " · " + CONFIG.DOCTOR_TITLE;
   document.getElementById("fName").textContent = CONFIG.CENTER_NAME;
   document.getElementById("fDoc").textContent = CONFIG.DOCTOR_NAME + " · " + CONFIG.DOCTOR_TITLE;
-  document.getElementById("fContact").innerHTML = '<a href="https://wa.me/' + esc(cfg("WHATSAPP")) + '" target="_blank" rel="noopener" style="color:#fff">واتساب: ' + esc(cfg("WHATSAPP")) + '</a>';
+  document.getElementById("fContact").innerHTML = '<a href="https://wa.me/' + esc(cfg("WHATSAPP")) + '" target="_blank" rel="noopener" style="color:#fff">واتساب: ' + esc(cfg("WHATSAPP")) + '</a>' + (CONFIG.FACEBOOK ? '<br><a href="' + esc(CONFIG.FACEBOOK) + '" target="_blank" rel="noopener" style="color:#fff">فيسبوك</a>' : "");
 }
 function route(){
   nav();
@@ -337,9 +338,15 @@ function vHome(){
     <div class="sec-s">٣ خطوات بسيطة وتبدأ تتعلم</div>
     <div class="steps">
       <div class="step"><div class="ic">📱</div><b>سجّل برقم موبايلك</b><small>اسمك ورقمك وكلمة سر، من غير أي تعقيد</small></div>
-      <div class="step"><div class="ic">💳</div><b>حوّل وابعت صورة التحويل</b><small>فودافون كاش أو إنستاباي، وصورة التحويل تكفي</small></div>
+      <div class="step"><div class="ic">💳</div><b>حوّل وابعت صورة التحويل</b><small>فودافون كاش، وصورة التحويل تكفي</small></div>
       <div class="step"><div class="ic">🎓</div><b>الكورس يتفتح ليك</b><small>بعد مراجعة التحويل بيتفعل الكورس على حسابك</small></div>
     </div>
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap">
+    <div class="sec-t">عن المركز</div>
+    <div class="sec-s">${esc(CONFIG.DOCTOR_NAME)} · مديرة مركز بكره أحلى للتدريب والاستشارات</div>
+    <p style="max-width:680px;line-height:1.9">بتشارك ${esc(CONFIG.DOCTOR_NAME)} فيديوهات قصيرة في سلسلة «حكمة في دقيقة»، وبتقدم كورسات واستشارات في العلاقات والتنمية البشرية. تابعها على <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">فيسبوك</a>.</p>
   </div></section>
 
   <section style="padding-top:0"><div class="wrap">
@@ -380,7 +387,7 @@ function vCourse(cid){
     <h1 class="sec-t" style="margin-top:8px">${esc(c.title)}</h1>
     <p class="sec-s">${esc(c.desc)}</p>
     ${!act && !pend ? `<div class="card" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <div><b>سعر الكورس: <span class="price">${c.price} جنيه</span></b><br><small style="color:var(--muted)">الدفع بفودافون كاش أو إنستاباي، والتفعيل بعد مراجعة التحويل</small></div>
+      <div><b>سعر الكورس: <span class="price">${c.price} جنيه</span></b><br><small style="color:var(--muted)">الدفع بفودافون كاش، والتفعيل بعد مراجعة التحويل</small></div>
       ${S.user ? `<a class="btn gold" href="#/pay/${c.id}">اشترك دلوقتي</a>` : `<a class="btn gold" href="#/login">سجّل الأول عشان تشترك</a>`}
     </div>` : ""}
     ${pend ? `<div class="notice">⏳ طلب الدفع بتاعك تحت المراجعة. هيتفعل الكورس بعد تأكيد التحويل.</div>` : ""}
