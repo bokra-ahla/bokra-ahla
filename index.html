@@ -122,6 +122,10 @@ footer .lg a{color:#cfe3e0;margin-left:12px;font-size:.85rem}
 .res{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}.res .ic{font-size:1.6rem}.res .inf{flex:1}.res .inf b{display:block;color:var(--teal-dark)}.res .inf small{color:var(--muted)}
 .qcard{background:linear-gradient(135deg,#fff,#f3faf9);border:1.5px solid var(--teal);border-radius:18px;padding:20px;text-align:center}
 .badge.done{background:#fdf3d0;color:#8a6a00}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}.share small{color:var(--muted);font-weight:700}
+.share a,.share button{border:1.5px solid var(--line);background:#fff;color:var(--teal-dark);border-radius:99px;padding:7px 14px;font-size:.82rem;font-weight:700;font-family:inherit;cursor:pointer}
+.share .fb{background:#1877f2;color:#fff;border-color:#1877f2}.share .wa{background:#25d366;color:#fff;border-color:#25d366}
+.contact{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.contact .fbtn{background:#1877f2;color:#fff}
 .pvbanner{background:#b45309;color:#fff;text-align:center;font-weight:700;font-size:.85rem;padding:7px 10px}
 </style>
 </head>
@@ -275,13 +279,51 @@ const S = {
   allPayments:[],     // admin
   allBookings:[],     // admin
   allMembers:[],      // admin
-  siteCfg:{}          // overrides: VODAFONE_CASH, INSTAPAY, WHATSAPP
+  siteCfg:{},         // overrides: VODAFONE_CASH, INSTAPAY, WHATSAPP
+  content:{}          // محتوى من لوحة التحكم: courses, resources, init
 };
 
 /* ---- helpers ---- */
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function toast(m){ const t=document.createElement("div"); t.className="toast"; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(), 3000); }
-function course(id){ return CONFIG.COURSES.find(c=>c.id===id); }
+function toArr(x){ return Array.isArray(x) ? x.filter(v=>v!=null) : (x && typeof x==="object" ? Object.keys(x).sort((a,b)=>a-b).map(k=>x[k]) : []); }
+function getCourses(){
+  if(S.content && S.content.init && S.content.init.courses){
+    return Object.keys(S.content.courses||{}).map(k=>Object.assign({id:k}, S.content.courses[k])).sort((a,b)=>(a.order||0)-(b.order||0))
+      .map(c=>Object.assign({}, c, {lessons:toArr(c.lessons).map(l=>Object.assign({t:"",d:"",free:false,yt:""}, l)), audience:toArr(c.audience), testimonials:toArr(c.testimonials)}));
+  }
+  return CONFIG.COURSES;
+}
+function getResources(){
+  if(S.content && S.content.init && S.content.init.resources){
+    return Object.keys(S.content.resources||{}).map(k=>Object.assign({id:k}, S.content.resources[k])).sort((a,b)=>(a.order||0)-(b.order||0));
+  }
+  return CONFIG.RESOURCES;
+}
+function course(id){ return getCourses().find(c=>c.id===id); }
+function ytId(v){
+  v = String(v||"").trim(); if(!v) return "";
+  let m = v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/); if(m) return m[1];
+  return /^[A-Za-z0-9_-]{11}$/.test(v) ? v : "";
+}
+function b64Download(b64, mime, name){
+  const bin = atob(b64), u8 = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([u8],{type:mime||"application/octet-stream"}));
+  const a = document.createElement("a"); a.href=url; a.download=name||"file"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+async function dlFile(fid){
+  try{
+    const f = (await db.ref("files/"+fid).once("value")).val();
+    if(!f){ toast("الملف مش متاح"); return; }
+    b64Download(f.data, f.mime, f.name);
+  }catch(e){ toast("الملف ده للمشتركين بس، سجّل دخولك بحساب مفعّل"); }
+}
+function dlRes(i){
+  const r = getResources()[i]; if(!r) return;
+  if(r.url){ window.open(r.url, "_blank", "noopener"); return; }
+  if(r.fileId) return dlFile(r.fileId);
+  if(r.file) return dlPdf(r.file);
+}
 function cfg(k){ return S.siteCfg[k] || CONFIG[k]; }
 function normPhone(p){
   p = String(p||"").replace(/[\s-]/g,"");
@@ -330,10 +372,24 @@ function wisdomList(){
   a = a.map(x=>String(x).trim()).filter(Boolean); return a.length ? a : CONFIG.WISDOM;
 }
 function todayWisdom(){ const a = wisdomList(); return a[Math.floor(Date.now()/86400000) % a.length]; }
+function pageUrl(){ return location.origin + location.pathname + location.hash; }
+function shareBar(text){
+  const u = encodeURIComponent(pageUrl()), t = encodeURIComponent((text||CONFIG.CENTER_NAME) + "\n");
+  return `<div class="share"><small>شارك:</small>
+    <a class="fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${u}">فيسبوك</a>
+    <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${t}${u}">واتساب</a>
+    <button onclick="copyLink()">نسخ الرابط</button></div>`;
+}
+async function copyLink(){
+  const url = pageUrl();
+  try{ await navigator.clipboard.writeText(url); toast("اتنسخ الرابط ✓"); }
+  catch(e){ const i=document.createElement("input"); i.value=url; document.body.appendChild(i); i.select(); try{document.execCommand("copy"); toast("اتنسخ الرابط ✓");}catch(_){ toast(url); } i.remove(); }
+}
 function priceOn(c){ return !!(cfg("SHOW_PRICES") && c && c.price); }
 async function loadSiteCfg(){
   const v = (await db.ref("siteConfig").once("value")).val();
   S.siteCfg = v || {};
+  try{ S.content = (await db.ref("content").once("value")).val() || {}; }catch(e){ S.content = {}; }
 }
 
 auth.onAuthStateChanged(async u=>{
@@ -429,9 +485,19 @@ function vHome(){
   </div></section>
 
   <section style="padding-top:0"><div class="wrap">
+    <div class="sec-t">تواصل معانا</div>
+    <div class="sec-s">تابع د. ساره وكلّمنا على طول</div>
+    <div class="contact">
+      <a class="btn fbtn" href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">تابعنا على فيسبوك</a>
+      <a class="btn gold" href="https://wa.me/${esc(cfg("WHATSAPP"))}" target="_blank" rel="noopener">كلّمنا على واتساب</a>
+    </div>
+    ${shareBar("مركز بكرة أحلى للتدريب والاستشارات")}
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap">
     <div class="sec-t">مقالات وملفات مجانية</div>
     <div class="sec-s">أدلة وأوراق عمل تحمّلها وتستفيد منها</div>
-    ${CONFIG.RESOURCES.slice(0,2).map(r=>`<div class="res"><div class="ic">📄</div><div class="inf"><b>${esc(r.title)}</b><span class="badge free">نموذج مجاني</span></div><button class="btn pri sm" onclick="dlPdf('${esc(r.file)}')">تحميل</button></div>`).join("")}
+    ${getResources().slice(0,2).map((r,i)=>`<div class="res"><div class="ic">📄</div><div class="inf"><b>${esc(r.title)}</b><span class="badge free">${r.file?"نموذج مجاني":"مجاني"}</span></div><button class="btn pri sm" onclick="dlRes(${i})">${r.url?"فتح":"تحميل"}</button></div>`).join("")}
     <a href="#/resources" style="color:var(--teal);font-weight:700">كل الملفات المجانية ←</a>
   </div></section>
 
@@ -474,7 +540,8 @@ function vResources(){
   return `<section><div class="wrap" style="max-width:720px">
     <div class="sec-t">مقالات وملفات مجانية</div>
     <div class="sec-s">حمّلها واستفيد منها، من غير تسجيل</div>
-    ${CONFIG.RESOURCES.map(r=>`<div class="res"><div class="ic">📄</div><div class="inf"><b>${esc(r.title)}</b><small>${esc(r.desc||"")}</small><br><span class="badge free">نموذج مجاني</span></div><button class="btn pri sm" onclick="dlPdf('${esc(r.file)}')">تحميل</button></div>`).join("")}
+    ${getResources().map((r,i)=>`<div class="res"><div class="ic">📄</div><div class="inf"><b>${esc(r.title)}</b><small>${esc(r.desc||"")}</small><br><span class="badge free">${r.file?"نموذج مجاني":"مجاني"}</span></div><button class="btn pri sm" onclick="dlRes(${i})">${r.url?"فتح":"تحميل"}</button></div>`).join("") || '<div class="empty">لسه مفيش ملفات</div>'}
+    ${shareBar("ملفات مجانية · مركز بكرة أحلى")}
     <div class="notice" style="margin-top:14px">ملفات المقالات والمواد الجديدة هتتضاف هنا تباعًا.</div>
   </div></section>`;
 }
@@ -528,6 +595,7 @@ function vQuiz(){
     <p style="color:var(--muted);font-size:.85rem;margin-bottom:14px">الأعلى درجة هو أسلوبك الغالب، لكننا كلنا بنستخدم الأساليب الأربعة بحسب الموقف. الهدف إن درجة «الواثق المتوازن» ترتفع تدريجيًا. نتيجتك مش بتتحفظ في أي مكان.</p>
     ${course("c2") ? `<div class="card" style="margin-bottom:14px"><b>كورس مقترح ليك</b><br><span style="color:var(--teal-dark);font-weight:700">${esc(course("c2").title)}</span><br><small style="color:var(--muted)">${esc(course("c2").desc)}</small><div style="margin-top:10px"><a class="btn pri sm" href="#/course/c2">شوف الكورس</a></div></div>` : ""}
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${esc(cfg("WHATSAPP"))}?text=${encodeURIComponent(msg)}">ابعت نتيجتك لد. ساره (اختياري)</a><button class="btn ghost" onclick="quizReset()">ابدأ من جديد</button></div>
+    ${shareBar("اكتشف نمط تواصلك في العلاقات · مركز بكرة أحلى")}
   </div></section>`;
 }
 
@@ -550,7 +618,7 @@ function vCourses(){
     <div class="sec-t">الكورسات</div>
     <div class="sec-s">أول درس في كل كورس مجاني للتجربة</div>
     <div class="grid">
-    ${CONFIG.COURSES.map(c=>{
+    ${getCourses().map(c=>{
       const act = isActive(c.id), pend = hasPending(c.id);
       return `<div class="card">
         <h3>${esc(c.title)}</h3>
@@ -574,6 +642,7 @@ function vCourse(cid){
     <a href="#/courses" style="color:var(--teal);font-weight:700">→ كل الكورسات</a>
     <h1 class="sec-t" style="margin-top:8px">${esc(c.title)}</h1>
     <p class="sec-s">${esc(c.desc)}</p>
+    ${shareBar(c.title+" · "+CONFIG.CENTER_NAME)}
     ${!act && !pend ? `<div class="card" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
       <div>${priceOn(c)?`<b>سعر الكورس: <span class="price">${c.price} جنيه</span></b><br>`:""}<small style="color:var(--muted)">الدفع بفودافون كاش، والتفعيل بعد مراجعة التحويل</small></div>
       ${S.user ? `<a class="btn gold" href="#/pay/${c.id}">اشترك دلوقتي</a>` : `<a class="btn gold" href="#/login">سجّل الأول عشان تشترك</a>`}
@@ -609,8 +678,9 @@ function openLesson(cid, i){
   box.innerHTML = `<div style="margin-top:18px">
     <div class="sec-t" style="font-size:1.1rem">${esc(l.t)}</div>
     <div style="margin:10px 0"></div>
-    ${ l.yt ? `<div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/${esc(l.yt)}" allowfullscreen></iframe></div>`
+    ${ ytId(l.yt) ? `<div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/${esc(ytId(l.yt))}" allowfullscreen></iframe></div>`
             : `<div class="vbox">🎬 فيديو الدرس ده هيترفع قريب (يوتيوب غير مدرج)</div>` }
+    ${ l.fileId ? `<div style="margin:0 0 10px"><button class="btn pri sm" onclick="dlFile('${esc(l.fileId)}')">📎 تحميل: ${esc(l.fileName||"الملف")}</button></div>` : "" }
     ${ isActive(cid) ? `<button class="btn ${getProg(cid).includes(i)?'ghost':'gold'} sm" onclick="toggleDone('${cid}',${i})">${getProg(cid).includes(i)?'شيل علامة الإكمال':'علّم الدرس كمكتمل ✓'}</button>` : "" }
   </div>`;
   box.scrollIntoView({behavior:"smooth"});
@@ -760,7 +830,7 @@ function vMe(){
   if(!S.user){ location.hash="#/login"; return ""; }
   if(S.isAdmin){ location.hash="#/admin"; return ""; }
   const prof = S.profile || {name:"", phone:""};
-  const mine = CONFIG.COURSES.filter(c=>isActive(c.id));
+  const mine = getCourses().filter(c=>isActive(c.id));
   return `<section><div class="wrap" style="max-width:560px">
     <div class="sec-t">حسابي</div>
     <div class="card" style="margin-bottom:16px"><b>${esc(prof.name)}</b><br><small style="color:var(--muted)">${esc(prof.phone)}</small>
@@ -788,12 +858,12 @@ function vAdmin(){
         <button class="btn pri" style="width:100%" id="adBtn" onclick="adminLogin()">دخول</button>
       </div></section>`;
   }
-  const tabs = [["payments","طلبات الدفع"],["bookings","حجوزات الاستشارات"],["members","الأعضاء"],["settings","الإعدادات"]];
+  const tabs = [["payments","طلبات الدفع"],["bookings","حجوزات الاستشارات"],["members","الأعضاء"],["content","المحتوى"],["settings","الإعدادات"]];
   return `<section><div class="wrap">
     <div class="sec-t">لوحة التحكم</div>
     <div style="margin-bottom:14px"><button class="btn ghost sm" onclick="logout()">تسجيل خروج الإدارة</button></div>
     <div class="tabs">${tabs.map(t=>`<button class="${adminTab===t[0]?'on':''}" onclick="adminTab='${t[0]}';route()">${t[1]}</button>`).join("")}</div>
-    ${ adminTab==="payments" ? adminPayments() : adminTab==="bookings" ? adminBookings() : adminTab==="members" ? adminMembers() : adminSettings() }
+    ${ adminTab==="payments" ? adminPayments() : adminTab==="bookings" ? adminBookings() : adminTab==="members" ? adminMembers() : adminTab==="content" ? adminContent() : adminSettings() }
   </div></section>`;
 }
 async function adminLogin(){
@@ -864,6 +934,159 @@ function adminSettings(){
     <button class="btn pri" onclick="saveSettings()">حفظ</button>
   </div>`;
 }
+/* ---------- Admin: content management ---------- */
+const MAX_FILE = 5*1024*1024;
+let cmSub = "courses", EC = null, ER = null;
+function newId(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+function readFileB64(file){
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]||""); r.onerror=rej; r.readAsDataURL(file); });
+}
+async function uploadFile(file, meta){
+  if(!file) return null;
+  if(file.size > MAX_FILE){ toast("الملف أكبر من 5 ميجا"); return null; }
+  toast("جاري رفع الملف...");
+  const data = await readFileB64(file), fid = db.ref("files").push().key;
+  await db.ref("files/"+fid).set(Object.assign({ name:file.name, mime:file.type||"application/octet-stream", size:file.size, data, ts:Date.now() }, meta||{}));
+  return { fileId:fid, fileName:file.name };
+}
+function dropFile(fid){ if(fid) db.ref("files/"+fid).remove().catch(()=>{}); }
+async function ensureInit(kind){
+  if(S.content.init && S.content.init[kind]) return;
+  const up = {}, src = kind==="courses" ? CONFIG.COURSES : CONFIG.RESOURCES;
+  src.forEach((c,k)=>{ const id = c.id || (kind==="courses" ? "c"+(k+1) : "r"+(k+1)); up["content/"+kind+"/"+id] = Object.assign({}, c, {id:null, order:k}); delete up["content/"+kind+"/"+id].id; });
+  up["content/init/"+kind] = true;
+  await db.ref().update(up); await loadSiteCfg();
+}
+function cmTabs(){
+  const t=[["courses","الكورسات"],["resources","الملفات المجانية"],["wisdom","حكمة اليوم"]];
+  return `<div class="tabs" style="margin-bottom:14px">${t.map(x=>`<button class="${cmSub===x[0]?'on':''}" onclick="cmSub='${x[0]}';EC=null;ER=null;route()">${x[1]}</button>`).join("")}</div>`;
+}
+function adminContent(){
+  return `<div class="card" style="margin-bottom:14px"><small style="color:var(--muted)">من هنا تضيف وتعدّل وتحذف كل المحتوى. الفيديوهات بتتحط كرابط يوتيوب (غير مدرج). الملفات (PDF أو كتب أو صور) لحد 5 ميجا للملف.</small></div>` + cmTabs() +
+    (cmSub==="courses" ? (EC ? courseForm() : courseList()) : cmSub==="resources" ? (ER ? resForm() : resList()) : wisdomForm());
+}
+/* courses */
+function courseList(){
+  const cs = getCourses(), init = S.content.init && S.content.init.courses;
+  return `${init?"":'<div class="notice">دي الكورسات التجريبية الحالية. أول تعديل أو إضافة هيحفظها كمحتوى بتاعك.</div>'}
+    <div style="margin:12px 0"><button class="btn gold sm" onclick="courseNew()">+ كورس جديد</button></div>
+    ${cs.map(c=>`<div class="lesson"><div class="n">${c.lessons.length}</div><div class="inf"><b>${esc(c.title)}</b><small>${c.lessons.length} دروس${c.price?" · "+esc(c.price)+" جنيه":""}</small></div>
+      <button class="btn ghost sm" onclick="courseEdit('${esc(c.id)}')">تعديل</button><button class="btn ghost sm" style="color:#b42318;border-color:#b42318" onclick="courseDel('${esc(c.id)}')">حذف</button></div>`).join("") || '<div class="empty">مفيش كورسات</div>'}`;
+}
+function courseNew(){ EC = { id:newId("c"), title:"", desc:"", price:"", audience:[], lessons:[{t:"",d:"",free:true,yt:""}], isNew:true }; route(); }
+function courseEdit(id){ const c = getCourses().find(x=>x.id===id); EC = JSON.parse(JSON.stringify(c)); route(); }
+async function courseDel(id){
+  const c = course(id); if(!c || !confirm("تحذف كورس «"+c.title+"» نهائيًا؟")) return;
+  try{ await ensureInit("courses"); c.lessons.forEach(l=>dropFile(l.fileId)); await db.ref("content/courses/"+id).remove(); await loadSiteCfg(); route(); toast("اتحذف ✓"); }catch(e){ toast("حصل خطأ"); }
+}
+function syncEC(){
+  if(!EC) return;
+  const g = id => { const e=document.getElementById(id); return e ? e : null; };
+  if(g("ec_title")){ EC.title=g("ec_title").value; EC.desc=g("ec_desc").value; EC.price=g("ec_price").value.trim(); EC.audience=g("ec_aud").value.split("\n").map(x=>x.trim()).filter(Boolean); }
+  EC.lessons.forEach((l,i)=>{ if(g("l_t_"+i)){ l.t=g("l_t_"+i).value; l.d=g("l_d_"+i).value; l.free=g("l_f_"+i).checked; l.yt=g("l_y_"+i).value.trim(); } });
+}
+function lessonAdd(){ syncEC(); EC.lessons.push({t:"",d:"",free:false,yt:""}); route(); }
+function lessonDel(i){ syncEC(); const l=EC.lessons.splice(i,1)[0]; if(l && l.fileId){ (EC._drop=EC._drop||[]).push(l.fileId); } route(); }
+function lessonMove(i,d){ syncEC(); const j=i+d; if(j<0||j>=EC.lessons.length) return; const t=EC.lessons[i]; EC.lessons[i]=EC.lessons[j]; EC.lessons[j]=t; route(); }
+async function lessonFile(i, inp){
+  syncEC(); const f = inp.files[0]; if(!f) return;
+  try{
+    const up = await uploadFile(f, { paid:!EC.lessons[i].free, course:EC.id });
+    if(up){ if(EC.lessons[i].fileId) (EC._drop=EC._drop||[]).push(EC.lessons[i].fileId); EC.lessons[i].fileId=up.fileId; EC.lessons[i].fileName=up.fileName; toast("اترفع ✓ (اضغط حفظ الكورس)"); }
+  }catch(e){ toast("فشل رفع الملف"); }
+  route();
+}
+function lessonFileRm(i){ syncEC(); (EC._drop=EC._drop||[]).push(EC.lessons[i].fileId); delete EC.lessons[i].fileId; delete EC.lessons[i].fileName; route(); }
+function courseForm(){
+  const c = EC;
+  return `<div class="card">
+    <h3>${c.isNew?"كورس جديد":"تعديل الكورس"}</h3>
+    <div class="field"><label>اسم الكورس</label><input id="ec_title" value="${esc(c.title)}"></div>
+    <div class="field"><label>وصف قصير</label><textarea id="ec_desc" rows="3">${esc(c.desc)}</textarea></div>
+    <div class="field"><label>السعر بالجنيه (اختياري، بيظهر لما تفعّل إظهار الأسعار)</label><input id="ec_price" type="number" value="${esc(c.price)}" style="direction:ltr;text-align:left"></div>
+    <div class="field"><label>الكورس ده لمين؟ (سطر لكل فئة)</label><textarea id="ec_aud" rows="3">${esc((c.audience||[]).join("\n"))}</textarea></div>
+    <h3 style="margin-top:14px">الدروس</h3>
+    ${c.lessons.map((l,i)=>`<div class="card" style="margin:10px 0;background:#faf7f0">
+      <div class="field"><label>درس ${i+1}: العنوان</label><input id="l_t_${i}" value="${esc(l.t)}"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><div class="field" style="flex:1;min-width:120px"><label>المدة (مثلًا 12 دقيقة)</label><input id="l_d_${i}" value="${esc(l.d)}"></div>
+      <div class="field" style="display:flex;align-items:flex-end"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="l_f_${i}" ${l.free?"checked":""} style="width:auto"> درس مجاني</label></div></div>
+      <div class="field"><label>رابط فيديو يوتيوب (غير مدرج)</label><input id="l_y_${i}" value="${esc(l.yt||"")}" placeholder="https://youtu.be/..." style="direction:ltr;text-align:left"></div>
+      <div class="field"><label>ملف مرفق (كتاب أو PDF، لحد 5 ميجا)</label>
+        ${l.fileId?`<div style="margin-bottom:6px">📎 ${esc(l.fileName||"ملف")} <button class="btn ghost sm" onclick="lessonFileRm(${i})">شيل</button></div>`:""}
+        <input type="file" onchange="lessonFile(${i},this)"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" onclick="lessonMove(${i},-1)">↑</button><button class="btn ghost sm" onclick="lessonMove(${i},1)">↓</button><button class="btn ghost sm" style="color:#b42318;border-color:#b42318" onclick="lessonDel(${i})">حذف الدرس</button></div>
+    </div>`).join("")}
+    <button class="btn ghost sm" onclick="lessonAdd()">+ درس</button>
+    <div style="margin-top:16px;display:flex;gap:10px"><button class="btn pri" onclick="courseSave()">حفظ الكورس</button><button class="btn ghost" onclick="EC=null;route()">إلغاء</button></div>
+  </div>`;
+}
+async function courseSave(){
+  syncEC();
+  if(!EC.title.trim()){ toast("اكتب اسم الكورس"); return; }
+  try{
+    await ensureInit("courses");
+    const order = EC.isNew ? Object.keys(S.content.courses||{}).length+1 : (S.content.courses[EC.id] && S.content.courses[EC.id].order) || 0;
+    const lessons = EC.lessons.filter(l=>l.t.trim()).map(l=>{ const o={t:l.t.trim(), d:l.d||"", free:!!l.free, yt:ytId(l.yt)||""}; if(l.fileId){ o.fileId=l.fileId; o.fileName=l.fileName||""; } return o; });
+    const obj = { title:EC.title.trim(), desc:EC.desc.trim(), price:EC.price?Number(EC.price):"", audience:EC.audience, lessons, testimonials:(EC.testimonials||[]), order };
+    await db.ref("content/courses/"+EC.id).set(obj);
+    for(const l of lessons){ if(l.fileId) db.ref("files/"+l.fileId).update({paid:!l.free, course:EC.id}).catch(()=>{}); }
+    (EC._drop||[]).forEach(dropFile);
+    EC = null; await loadSiteCfg(); route(); toast("اتحفظ الكورس ✓");
+  }catch(e){ toast("حصل خطأ في الحفظ"); }
+}
+/* free resources */
+function resList(){
+  const rs = getResources(), init = S.content.init && S.content.init.resources;
+  return `${init?"":'<div class="notice">دي الملفات التجريبية الحالية. أول تعديل أو إضافة هيحفظها كمحتوى بتاعك.</div>'}
+    <div style="margin:12px 0"><button class="btn gold sm" onclick="resNew()">+ ملف جديد</button></div>
+    ${rs.map((r,i)=>`<div class="res"><div class="ic">📄</div><div class="inf"><b>${esc(r.title)}</b><small>${esc(r.desc||"")}${r.url?" · رابط":""}</small></div>
+      <button class="btn ghost sm" onclick="resEdit(${i})">تعديل</button><button class="btn ghost sm" style="color:#b42318;border-color:#b42318" onclick="resDel(${i})">حذف</button></div>`).join("") || '<div class="empty">مفيش ملفات</div>'}`;
+}
+function resNew(){ ER = { id:newId("r"), title:"", desc:"", url:"", isNew:true }; route(); }
+function resEdit(i){ ER = JSON.parse(JSON.stringify(getResources()[i])); route(); }
+async function resDel(i){
+  const r = getResources()[i]; if(!r || !confirm("تحذف «"+r.title+"»؟")) return;
+  try{ await ensureInit("resources"); dropFile(r.fileId); await db.ref("content/resources/"+r.id).remove(); await loadSiteCfg(); route(); toast("اتحذف ✓"); }catch(e){ toast("حصل خطأ"); }
+}
+function syncER(){ if(ER && document.getElementById("er_title")){ ER.title=document.getElementById("er_title").value; ER.desc=document.getElementById("er_desc").value; ER.url=document.getElementById("er_url").value.trim(); } }
+async function resFile(inp){
+  syncER(); const f=inp.files[0]; if(!f) return;
+  try{ const up = await uploadFile(f,{paid:false}); if(up){ if(ER.fileId) (ER._drop=ER._drop||[]).push(ER.fileId); ER.fileId=up.fileId; ER.fileName=up.fileName; delete ER.file; toast("اترفع ✓ (اضغط حفظ)"); } }catch(e){ toast("فشل رفع الملف"); }
+  route();
+}
+function resForm(){
+  const r = ER;
+  return `<div class="card"><h3>${r.isNew?"ملف جديد":"تعديل الملف"}</h3>
+    <div class="field"><label>العنوان</label><input id="er_title" value="${esc(r.title)}"></div>
+    <div class="field"><label>وصف قصير</label><input id="er_desc" value="${esc(r.desc||"")}"></div>
+    <div class="field"><label>رفع ملف (PDF أو كتاب أو صورة، لحد 5 ميجا)</label>
+      ${(r.fileId||r.file)?`<div style="margin-bottom:6px">📎 ${esc(r.fileName||r.file||"ملف")}</div>`:""}<input type="file" onchange="resFile(this)"></div>
+    <div class="field"><label>أو رابط (اختياري)</label><input id="er_url" value="${esc(r.url||"")}" placeholder="https://..." style="direction:ltr;text-align:left"></div>
+    <div style="display:flex;gap:10px"><button class="btn pri" onclick="resSave()">حفظ</button><button class="btn ghost" onclick="ER=null;route()">إلغاء</button></div></div>`;
+}
+async function resSave(){
+  syncER();
+  if(!ER.title.trim()){ toast("اكتب العنوان"); return; }
+  if(!ER.fileId && !ER.file && !ER.url){ toast("ارفع ملف أو حط رابط"); return; }
+  try{
+    await ensureInit("resources");
+    const order = ER.isNew ? Object.keys(S.content.resources||{}).length+1 : (S.content.resources[ER.id] && S.content.resources[ER.id].order) || 0;
+    const o = { title:ER.title.trim(), desc:ER.desc||"", order }; if(ER.url) o.url=ER.url; if(ER.fileId){ o.fileId=ER.fileId; o.fileName=ER.fileName||""; } if(ER.file) o.file=ER.file;
+    await db.ref("content/resources/"+ER.id).set(o);
+    (ER._drop||[]).forEach(dropFile);
+    ER=null; await loadSiteCfg(); route(); toast("اتحفظ ✓");
+  }catch(e){ toast("حصل خطأ في الحفظ"); }
+}
+/* wisdom */
+function wisdomForm(){
+  return `<div class="card"><h3>حكمة اليوم</h3><div class="desc">سطر لكل حكمة، وبتتبدل كل يوم.</div>
+    <div class="field"><textarea id="wsList" rows="9">${esc(wisdomList().join("\n"))}</textarea></div>
+    <button class="btn pri" onclick="saveWisdom()">حفظ</button></div>`;
+}
+async function saveWisdom(){
+  try{ await db.ref("siteConfig/WISDOM").set(document.getElementById("wsList").value); await loadSiteCfg(); route(); toast("اتحفظت ✓"); }catch(e){ toast("حصل خطأ"); }
+}
+
 async function saveSettings(){
   try{
     await db.ref("siteConfig").set({
