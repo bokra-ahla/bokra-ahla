@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مركز بكره أحلى | د. ساره الضوينى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f5e5c; --teal-dark:#0a4341; --gold:#c9a227; --cream:#faf7f0;
+  --ink:#1f2a2a; --muted:#6b7a7a; --card:#ffffff; --line:#e8e2d5;
+  --ok:#1d7a3d; --warn:#b45309; --bad:#b91c1c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.7}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+img{max-width:100%}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.hd{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:960px;margin:0 auto}
+.hd .logo{width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.15rem;flex-shrink:0}
+.hd .t{flex:1;min-width:0}
+.hd .t b{font-size:1.05rem;display:block}
+.hd .t small{opacity:.85;font-size:.78rem}
+.hd nav{display:flex;gap:4px;flex-wrap:wrap}
+.hd nav a{padding:6px 10px;border-radius:8px;font-size:.85rem;opacity:.9}
+.hd nav a:hover,.hd nav a.on{background:rgba(255,255,255,.15);opacity:1}
+.hero{background:linear-gradient(180deg,#eef5f3,var(--cream));padding:36px 0 28px}
+.hero .wrap{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.hero .ph{width:148px;height:148px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 8px 24px rgba(15,94,92,.25);flex-shrink:0}
+.hero h1{font-size:1.7rem;color:var(--teal-dark);margin-bottom:4px}
+.hero .sub{color:var(--gold);font-weight:700;margin-bottom:10px}
+.hero p{color:var(--muted);max-width:480px}
+.hero .cta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;border:none;border-radius:12px;padding:11px 22px;font-size:.95rem;font-weight:700;transition:.15s}
+.btn.pri{background:var(--teal);color:#fff}
+.btn.pri:hover{background:var(--teal-dark)}
+.btn.gold{background:var(--gold);color:#fff}
+.btn.gold:hover{filter:brightness(.92)}
+.btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.sm{padding:7px 14px;font-size:.83rem;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+section{padding:34px 0}
+.sec-t{font-size:1.35rem;color:var(--teal-dark);margin-bottom:4px;font-weight:800}
+.sec-s{color:var(--muted);margin-bottom:20px;font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.card h3{color:var(--teal-dark);font-size:1.05rem;margin-bottom:6px}
+.card .desc{color:var(--muted);font-size:.88rem;margin-bottom:12px}
+.card .meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.price{color:var(--gold);font-weight:800;font-size:1.1rem}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px;background:#e6f2f1;color:var(--teal)}
+.badge.free{background:#e8f5e9;color:var(--ok)}
+.badge.lock{background:#f3f4f6;color:var(--muted)}
+.badge.pend{background:#fef3c7;color:var(--warn)}
+.badge.app{background:#e8f5e9;color:var(--ok)}
+.badge.rej{background:#fee2e2;color:var(--bad)}
+.lesson{display:flex;align-items:center;gap:12px;padding:13px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.lesson .n{width:34px;height:34px;border-radius:50%;background:#e6f2f1;color:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.lesson .inf{flex:1}
+.lesson .inf b{display:block;font-size:.95rem}
+.lesson .inf small{color:var(--muted)}
+.vbox{background:#0a1512;border-radius:16px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#9fb3b0;margin-bottom:20px;overflow:hidden}
+.vbox iframe{width:100%;height:100%;border:0}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;font-size:.88rem;margin-bottom:5px;color:var(--teal-dark)}
+.field input,.field select,.field textarea{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;font-family:inherit;font-size:.95rem;background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--teal)}
+.paynum{background:#fff;border:2px dashed var(--gold);border-radius:14px;padding:16px;text-align:center;margin-bottom:14px}
+.paynum b{font-size:1.3rem;color:var(--teal-dark);letter-spacing:1px;display:block}
+.paynum small{color:var(--muted)}
+.file-drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;background:#fff}
+.file-drop:hover{border-color:var(--teal)}
+.file-drop img{max-height:180px;border-radius:10px;margin-top:10px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:.85rem;color:var(--muted)}
+.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.trow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.trow .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.trow small{color:var(--muted)}
+.trow .acts{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.trow img.rcp{max-height:120px;border-radius:8px;border:1px solid var(--line);margin-top:8px;cursor:zoom-in}
+.notice{background:#fffbeb;border:1px solid #fde68a;color:#92600a;border-radius:12px;padding:11px 16px;font-size:.85rem;margin-bottom:18px}
+.toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:var(--teal-dark);color:#fff;padding:12px 24px;border-radius:12px;font-weight:700;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:up .25s}
+@keyframes up{from{opacity:0;transform:translateX(50%) translateY(12px)}}
+.empty{color:var(--muted);text-align:center;padding:36px 0;background:#fff;border:1px dashed var(--line);border-radius:14px}
+.spin{text-align:center;padding:40px;color:var(--muted)}
+footer{background:var(--teal-dark);color:#cfe3e1;padding:26px 0;margin-top:30px;font-size:.85rem}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:8px}
+.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+.step .ic{font-size:1.6rem;margin-bottom:6px}
+.step b{display:block;color:var(--teal-dark);margin-bottom:4px}
+.step small{color:var(--muted)}
+.auth-tabs{display:flex;gap:8px;margin-bottom:16px}
+.auth-tabs button{flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700;color:var(--muted)}
+.auth-tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+@media(max-width:600px){.hero .wrap{flex-direction:column;text-align:center}.hero .cta{justify-content:center}.hero p{margin:0 auto}.hd nav a{padding:5px 8px;font-size:.78rem}}
+.pvbanner{background:#b45309;color:#fff;text-align:center;font-weight:700;font-size:.85rem;padding:7px 10px}
+</style>
+</head>
+<body>
+
+<div class="pvbanner">⚠️ نسخة تجريبية، لم يتم الإطلاق بعد</div>
+<header>
+  <div class="hd">
+    <div class="logo">ب</div>
+    <div class="t"><b id="hName">مركز بكره أحلى</b><small id="hDoc">د. ساره الضوينى · خبيرة العلاقات والتنمية البشرية</small></div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+
+<main id="app"><div class="spin">⏳ جاري التحميل...</div></main>
+
+<footer>
+  <div class="wrap">
+    <div><b id="fName" style="color:#fff">مركز بكره أحلى</b><br><span id="fDoc"></span></div>
+    <div id="fContact"></div>
+  </div>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script>
+/* ================================================================
+   ⚙️ الإعدادات — عدّل من هنا فقط
+   ================================================================ */
+const CONFIG = {
+  CENTER_NAME: "مركز بكره أحلى",
+  DOCTOR_NAME: "د. ساره الضوينى",
+  DOCTOR_TITLE: "خبيرة العلاقات والتنمية البشرية",
+
+  // 💳 الدفع اليدوي — حط الأرقام الحقيقية هنا (أو من لوحة التحكم)
+  VODAFONE_CASH: "01041929547",
+  INSTAPAY: "",                         // فاضي = مخفي لحد ما يتحدد عنوان إنستاباي
+  PAYMENTS_ENABLED: false,               // ⬅️ خليها true لما أرقام الدفع الحقيقية توصل
+
+  // 📞 التواصل
+  WHATSAPP: "201041929547",
+
+  // 👑 حساب الإدارة (بريد مدير المركز)
+  ADMIN_EMAIL: "bokraahla.sara@gmail.com",
+
+  // ▶️ فيديوهات يوتيوب "غير مدرج" — كود الفيديو من الرابط بعد v=
+  YT_INTRO: "",
+
+  // 🔥 Firebase (مشروع bokra-ahla-193a8)
+  FIREBASE: {
+    apiKey: "AIzaSyD-ng-tn7hDSFnz5DCQ_gfK0QfnxszAiFw",
+    authDomain: "bokra-ahla-193a8.firebaseapp.com",
+    databaseURL: "https://bokra-ahla-193a8-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "bokra-ahla-193a8",
+    storageBucket: "bokra-ahla-193a8.firebasestorage.app",
+    messagingSenderId: "851652928409",
+    appId: "1:851652928409:web:ed1bf41c748fd3584aa908"
+  },
+
+  COURSES: [
+    {
+      id: "c1",
+      title: "أساسيات التنمية البشرية",
+      desc: "مدخل عملي لفهم نفسك وتطوير حياتك اليومية: الثقة، إدارة الوقت، والتوازن النفسي.",
+      price: 250,
+      lessons: [
+        { t: "مقدمة: إيه هي التنمية البشرية؟", d: "10 دقائق", free: true,  yt: "" },
+        { t: "بناء الثقة بالنفس",               d: "12 دقيقة", free: false, yt: "" },
+        { t: "إدارة الوقت والطاقة",             d: "15 دقيقة", free: false, yt: "" },
+        { t: "التوازن بين الشغل والبيت",        d: "11 دقيقة", free: false, yt: "" }
+      ]
+    },
+    {
+      id: "c2",
+      title: "فن العلاقات الناجحة",
+      desc: "مهارات التواصل وحل الخلافات وبناء علاقات صحية مع الشريك والأسرة والزمايل.",
+      price: 300,
+      lessons: [
+        { t: "ليه العلاقات بتبوظ؟",      d: "9 دقائق",  free: true,  yt: "" },
+        { t: "الاستماع الفعّال",          d: "13 دقيقة", free: false, yt: "" },
+        { t: "إدارة الخلافات بهدوء",      d: "14 دقيقة", free: false, yt: "" },
+        { t: "الحدود الصحية في العلاقات", d: "12 دقيقة", free: false, yt: "" }
+      ]
+    },
+    {
+      id: "c3",
+      title: "تربية إيجابية للأبناء",
+      desc: "للأمهات والآباء: أدوات عملية للتعامل مع الأطفال والمراهقين بدون صراع.",
+      price: 280,
+      lessons: [
+        { t: "عقلية الطفل في كل مرحلة",   d: "12 دقيقة", free: true,  yt: "" },
+        { t: "التعزيز بدل العقاب",         d: "10 دقائق", free: false, yt: "" },
+        { t: "التعامل مع العناد والغضب",   d: "13 دقيقة", free: false, yt: "" }
+      ]
+    }
+  ]
+};
+/* ================================================================ */
+
+firebase.initializeApp(CONFIG.FIREBASE);
+const auth = firebase.auth();
+const db = firebase.database();
+
+/* ---- App state ---- */
+const S = {
+  ready:false,
+  user:null,          // firebase user
+  isAdmin:false,
+  profile:null,       // {name, phone, active:{cid:true}}
+  myPayments:[],
+  myBookings:[],
+  allPayments:[],     // admin
+  allBookings:[],     // admin
+  allMembers:[],      // admin
+  siteCfg:{}          // overrides: VODAFONE_CASH, INSTAPAY, WHATSAPP
+};
+
+/* ---- helpers ---- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(m){ const t=document.createElement("div"); t.className="toast"; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(), 3000); }
+function course(id){ return CONFIG.COURSES.find(c=>c.id===id); }
+function cfg(k){ return S.siteCfg[k] || CONFIG[k]; }
+function normPhone(p){
+  p = String(p||"").replace(/[\s-]/g,"");
+  if(/^\+20/.test(p)) p = "0"+p.slice(3);
+  if(/^0020/.test(p)) p = "0"+p.slice(4);
+  return p;
+}
+function phoneEmail(p){ return normPhone(p)+"@bokra-ahla.app"; }
+function isActive(cid){ return !!(S.profile && S.profile.active && S.profile.active[cid]); }
+function hasPending(cid){ return S.myPayments.some(p=>p.courseId===cid && p.status==="pending"); }
+function authErr(e){
+  const c = e && e.code || "";
+  if(c.includes("email-already-in-use")) return "الرقم ده مسجّل قبل كده — جرّب تسجيل الدخول";
+  if(c.includes("wrong-password") || c.includes("invalid-credential") || c.includes("invalid-login")) return "البيانات غلط — اتأكد من الرقم وكلمة السر";
+  if(c.includes("user-not-found")) return "مفيش حساب بالبيانات دي — اعمل حساب جديد";
+  if(c.includes("weak-password")) return "كلمة السر لازم 6 حروف أو أرقام على الأقل";
+  if(c.includes("network")) return "مشكلة في الاتصال — حاول تاني";
+  return "حصل خطأ — حاول تاني";
+}
+async function snapToList(snap){ const out=[]; snap.forEach(ch=>{ out.push(Object.assign({_key:ch.key}, ch.val())); }); return out; }
+
+/* ---- data loading ---- */
+async function loadMine(){
+  const u = S.user; if(!u) return;
+  const prof = (await db.ref("members/"+u.uid).once("value")).val();
+  S.profile = prof || null;
+  const pays = await db.ref("payments/"+u.uid).once("value");
+  S.myPayments = (await snapToList(pays)).sort((a,b)=>b.ts-a.ts);
+  const bks = await db.ref("bookings/"+u.uid).once("value");
+  S.myBookings = (await snapToList(bks)).sort((a,b)=>b.ts-a.ts);
+}
+async function loadAdmin(){
+  const pays = await db.ref("payments").once("value");
+  const out=[];
+  pays.forEach(u=>{ u.forEach(p=>{ out.push(Object.assign({_uid:u.key, _key:p.key}, p.val())); }); });
+  S.allPayments = out.sort((a,b)=>b.ts-a.ts);
+  const bks = await db.ref("bookings").once("value");
+  const out2=[];
+  bks.forEach(u=>{ u.forEach(b=>{ out2.push(Object.assign({_uid:u.key, _key:b.key}, b.val())); }); });
+  S.allBookings = out2.sort((a,b)=>b.ts-a.ts);
+  const mem = await db.ref("members").once("value");
+  S.allMembers = await snapToList(mem);
+}
+async function loadSiteCfg(){
+  const v = (await db.ref("siteConfig").once("value")).val();
+  S.siteCfg = v || {};
+}
+
+auth.onAuthStateChanged(async u=>{
+  S.user = u || null;
+  S.isAdmin = !!(u && u.email === CONFIG.ADMIN_EMAIL);
+  S.profile=null; S.myPayments=[]; S.myBookings=[];
+  S.allPayments=[]; S.allBookings=[]; S.allMembers=[];
+  if(u){
+    try{ await loadMine(); }catch(e){}
+    if(S.isAdmin){ try{ await loadAdmin(); }catch(e){} }
+  }
+  S.ready = true;
+  route();
+});
+
+/* ---------- Router ---------- */
+function nav(){
+  const u = S.user;
+  const name = S.profile ? S.profile.name.split(" ")[0] : (S.isAdmin ? "الإدارة" : null);
+  document.getElementById("nav").innerHTML =
+    `<a href="#/">الرئيسية</a><a href="#/courses">الكورسات</a><a href="#/consult">احجز استشارة</a>` +
+    (u ? `<a href="#/me">👤 ${esc(name||"حسابي")}</a>` : `<a href="#/login">دخول</a>`) +
+    `<a href="#/admin">لوحة التحكم</a>`;
+  document.getElementById("hName").textContent = CONFIG.CENTER_NAME;
+  document.getElementById("hDoc").textContent = CONFIG.DOCTOR_NAME + " · " + CONFIG.DOCTOR_TITLE;
+  document.getElementById("fName").textContent = CONFIG.CENTER_NAME;
+  document.getElementById("fDoc").textContent = CONFIG.DOCTOR_NAME + " · " + CONFIG.DOCTOR_TITLE;
+  document.getElementById("fContact").innerHTML = '<a href="https://wa.me/' + esc(cfg("WHATSAPP")) + '" target="_blank" rel="noopener" style="color:#fff">واتساب: ' + esc(cfg("WHATSAPP")) + '</a>';
+}
+function route(){
+  nav();
+  const h = location.hash || "#/";
+  const app = document.getElementById("app");
+  window.scrollTo(0,0);
+  if(!S.ready){ app.innerHTML='<div class="spin">⏳ جاري التحميل...</div>'; return; }
+  if(h === "#/") return app.innerHTML = vHome();
+  if(h === "#/courses") return app.innerHTML = vCourses();
+  if(h.startsWith("#/course/")) return app.innerHTML = vCourse(h.split("/")[2]);
+  if(h.startsWith("#/pay/")) return app.innerHTML = vPay(h.split("/")[2]);
+  if(h === "#/consult") return app.innerHTML = vConsult();
+  if(h === "#/login") return app.innerHTML = vLogin();
+  if(h === "#/me") return app.innerHTML = vMe();
+  if(h === "#/admin") return app.innerHTML = vAdmin();
+  app.innerHTML = vHome();
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- Views ---------- */
+function vHome(){
+  const yt = CONFIG.YT_INTRO;
+  return `
+  <div class="hero"><div class="wrap">
+    <img class="ph" src="data:image/jpeg;base64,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" alt="${esc(CONFIG.DOCTOR_NAME)}" onerror="this.style.display='none'">
+    <div style="flex:1;min-width:260px">
+      <h1>${esc(CONFIG.CENTER_NAME)}</h1>
+      <div class="sub">${esc(CONFIG.DOCTOR_NAME)} · ${esc(CONFIG.DOCTOR_TITLE)}</div>
+      <p>منصة عربية للكورسات والاستشارات في التنمية البشرية والعلاقات — لكل الناس، رجال ونساء، كبار وصغار. اتفرج، اتعلم، واحجز جلستك الخاصة بكل بساطة.</p>
+      <div class="cta">
+        <a class="btn gold" href="#/courses">شوف الكورسات</a>
+        <a class="btn ghost" href="#/consult">احجز استشارة</a>
+      </div>
+    </div>
+  </div></div>
+
+  <section><div class="wrap">
+    <div class="sec-t">إزاي بتشتغل المنصة؟</div>
+    <div class="sec-s">٣ خطوات بسيطة وتبدأ تتعلم</div>
+    <div class="steps">
+      <div class="step"><div class="ic">📱</div><b>سجّل برقم موبايلك</b><small>اسمك ورقمك وكلمة سر، من غير أي تعقيد</small></div>
+      <div class="step"><div class="ic">💳</div><b>حوّل وابعت صورة التحويل</b><small>فودافون كاش أو إنستاباي، وصورة التحويل تكفي</small></div>
+      <div class="step"><div class="ic">🎓</div><b>الكورس يتفتح ليك</b><small>بعد مراجعة التحويل بيتفعل الكورس على حسابك</small></div>
+    </div>
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap">
+    <div class="sec-t">الفيديو التعريفي</div>
+    <div class="sec-s">اتعرف على ${esc(CONFIG.DOCTOR_NAME)} وأسلوبها</div>
+    ${ yt ? `<div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}" allowfullscreen title="فيديو تعريفي"></iframe></div>`
+          : `<div class="vbox">🎬 الفيديو التعريفي هيتحط هنا قريب</div>` }
+  </div></section>`;
+}
+
+function vCourses(){
+  return `<section><div class="wrap">
+    <div class="sec-t">الكورسات</div>
+    <div class="sec-s">أول درس في كل كورس مجاني للتجربة</div>
+    <div class="grid">
+    ${CONFIG.COURSES.map(c=>{
+      const act = isActive(c.id), pend = hasPending(c.id);
+      return `<div class="card">
+        <h3>${esc(c.title)}</h3>
+        <div class="desc">${esc(c.desc)}</div>
+        <span class="badge">${c.lessons.length} دروس</span>
+        ${act?'<span class="badge app">✓ مفعّل عندك</span>': pend?'<span class="badge pend">قيد مراجعة الدفع</span>':''}
+        <div class="meta">
+          <span class="price">${c.price} جنيه</span>
+          <a class="btn pri sm" href="#/course/${c.id}">${act?"ادخل الكورس":"التفاصيل"}</a>
+        </div>
+      </div>`;
+    }).join("")}
+    </div>
+  </div></section>`;
+}
+
+function vCourse(cid){
+  const c = course(cid); if(!c) return vCourses();
+  const act = isActive(cid), pend = hasPending(cid);
+  return `<section><div class="wrap">
+    <a href="#/courses" style="color:var(--teal);font-weight:700">→ كل الكورسات</a>
+    <h1 class="sec-t" style="margin-top:8px">${esc(c.title)}</h1>
+    <p class="sec-s">${esc(c.desc)}</p>
+    ${!act && !pend ? `<div class="card" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><b>سعر الكورس: <span class="price">${c.price} جنيه</span></b><br><small style="color:var(--muted)">الدفع بفودافون كاش أو إنستاباي، والتفعيل بعد مراجعة التحويل</small></div>
+      ${S.user ? `<a class="btn gold" href="#/pay/${c.id}">اشترك دلوقتي</a>` : `<a class="btn gold" href="#/login">سجّل الأول عشان تشترك</a>`}
+    </div>` : ""}
+    ${pend ? `<div class="notice">⏳ طلب الدفع بتاعك تحت المراجعة. هيتفعل الكورس بعد تأكيد التحويل.</div>` : ""}
+    <div class="sec-t" style="font-size:1.1rem">الدروس</div>
+    <div style="margin:12px 0 18px"></div>
+    ${c.lessons.map((l,i)=>{
+      const open = l.free || act;
+      return `<div class="lesson">
+        <div class="n">${i+1}</div>
+        <div class="inf"><b>${esc(l.t)}</b><small>${esc(l.d)}</small></div>
+        ${l.free ? '<span class="badge free">مجاني</span>' : open ? '<span class="badge app">متاح</span>' : '<span class="badge lock">🔒</span>'}
+        ${open ? `<button class="btn pri sm" onclick="openLesson('${c.id}',${i})">شغّل</button>` : ""}
+      </div>`;
+    }).join("")}
+    <div id="lessonBox"></div>
+  </div></section>`;
+}
+
+function openLesson(cid, i){
+  const c = course(cid), l = c.lessons[i];
+  const box = document.getElementById("lessonBox");
+  box.innerHTML = `<div style="margin-top:18px">
+    <div class="sec-t" style="font-size:1.1rem">${esc(l.t)}</div>
+    <div style="margin:10px 0"></div>
+    ${ l.yt ? `<div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/${esc(l.yt)}" allowfullscreen></iframe></div>`
+            : `<div class="vbox">🎬 فيديو الدرس ده هيترفع قريب (يوتيوب غير مدرج)</div>` }
+  </div>`;
+  box.scrollIntoView({behavior:"smooth"});
+}
+
+function vPay(cid){
+  const c = course(cid); if(!c) return vCourses();
+  if(!S.user){ location.hash="#/login"; return ""; }
+  if(isActive(cid)){ location.hash="#/course/"+cid; return ""; }
+  return `<section><div class="wrap" style="max-width:560px">
+    <div class="sec-t">الاشتراك في: ${esc(c.title)}</div>
+    <div class="sec-s">السعر: <b class="price">${c.price} جنيه</b></div>
+    ${ cfg("PAYMENTS_ENABLED") ? `
+    <div class="notice">حوّل المبلغ على أي طريقة من دول، وارفع صورة التحويل. بعد المراجعة هيتفعل الكورس على حسابك (<b>${esc(S.profile?S.profile.phone:"")}</b>).</div>
+    <div class="paynum"><small>فودافون كاش</small><b>${esc(cfg("VODAFONE_CASH"))}</b></div>
+    ${ cfg("INSTAPAY") ? `<div class="paynum"><small>إنستاباي</small><b>${esc(cfg("INSTAPAY"))}</b></div>` : "" }` : `
+    <div class="notice" style="border-color:#f59e0b;background:#fffbeb;color:#92400e">🚧 <b>الدفع غير مفعّل بعد.</b><br>الموقع لسه نسخة تجريبية — الاشتراك هيتفعّل فور الإطلاق الرسمي بإذن الله.</div>` }
+    ${ cfg("PAYMENTS_ENABLED") ? `
+    <div class="field"><label>طريقة الدفع اللي استخدمتها</label>
+      <select id="payMethod"><option>فودافون كاش</option>${ cfg("INSTAPAY") ? "<option>إنستاباي</option>" : "" }<option>أخرى</option></select>
+    </div>
+    <div class="field"><label>صورة التحويل (سكرين شوت)</label>
+      <div class="file-drop" id="drop" onclick="document.getElementById('rcpt').click()">
+        📎 اضغط هنا واختار صورة التحويل
+        <div id="rcptPrev"></div>
+      </div>
+      <input type="file" id="rcpt" accept="image/*" style="display:none" onchange="rcptChange(this)">
+    </div>
+    <button class="btn pri" style="width:100%" id="payBtn" onclick="submitPay('${c.id}')">ابعت طلب التفعيل</button>` : "" }
+  </div></section>`;
+}
+let rcptData = "";
+function rcptChange(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const cv = document.createElement("canvas");
+      const sc = Math.min(1, 800/img.width);
+      cv.width = img.width*sc; cv.height = img.height*sc;
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      rcptData = cv.toDataURL("image/jpeg", .7);
+      document.getElementById("rcptPrev").innerHTML = `<img src="${rcptData}">`;
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+async function submitPay(cid){
+  if(!rcptData){ toast("من فضلك ارفع صورة التحويل الأول"); return; }
+  const btn = document.getElementById("payBtn"); btn.disabled = true;
+  try{
+    await db.ref("payments/"+S.user.uid).push({
+      courseId:cid, name:(S.profile&&S.profile.name)||"", phone:(S.profile&&S.profile.phone)||"",
+      method:document.getElementById("payMethod").value, receipt:rcptData, status:"pending", ts:Date.now()
+    });
+    rcptData=""; toast("تم إرسال الطلب ✓ هيتم تفعيل الكورس بعد المراجعة");
+    await loadMine(); location.hash = "#/course/"+cid;
+  }catch(e){ btn.disabled=false; toast("حصل خطأ في الإرسال — حاول تاني"); }
+}
+
+function vConsult(){
+  if(!S.user) return `<section><div class="wrap" style="max-width:560px">
+    <div class="sec-t">احجز استشارة خاصة</div>
+    <div class="sec-s">جلسة فردية مع ${esc(CONFIG.DOCTOR_NAME)} — بالمكالمة أو الفيديو، وبسرية تامة</div>
+    <div class="card" style="text-align:center">عشان تحجز، سجّل دخولك الأول برقم موبايلك.<br><br><a class="btn gold" href="#/login">تسجيل الدخول</a></div>
+  </div></section>`;
+  const name = S.profile?S.profile.name:"", phone = S.profile?S.profile.phone:"";
+  return `<section><div class="wrap" style="max-width:560px">
+    <div class="sec-t">احجز استشارة خاصة</div>
+    <div class="sec-s">جلسة فردية مع ${esc(CONFIG.DOCTOR_NAME)} — بالمكالمة أو الفيديو، وبسرية تامة</div>
+    <div class="card">
+      <div class="field"><label>الاسم</label><input id="bkName" value="${esc(name)}" placeholder="اسمك الكريم"></div>
+      <div class="field"><label>رقم الموبايل (واتساب)</label><input id="bkPhone" inputmode="tel" value="${esc(phone)}" placeholder="01xxxxxxxxx"></div>
+      <div class="field"><label>نوع الاستشارة</label>
+        <select id="bkType"><option>علاقات</option><option>تنمية بشرية / تطوير ذات</option><option>تربية أبناء</option><option>أخرى</option></select></div>
+      <div class="field"><label>طريقة الجلسة</label>
+        <select id="bkHow"><option>مكالمة واتساب</option><option>فيديو أونلاين</option></select></div>
+      <div class="field"><label>اليوم والوقت المفضل</label><input id="bkTime" placeholder="مثال: الخميس بعد المغرب"></div>
+      <div class="field"><label>نبذة قصيرة عن الموضوع (اختياري)</label><textarea id="bkNote" rows="3" placeholder="اكتب اللي يريحك..."></textarea></div>
+      <button class="btn gold" style="width:100%" id="bkBtn" onclick="submitBooking()">ابعت طلب الحجز</button>
+      <small style="color:var(--muted);display:block;margin-top:10px">هنتواصل معاك على واتساب لتأكيد الموعد وطريقة الدفع.</small>
+    </div>
+  </div></section>`;
+}
+async function submitBooking(){
+  const n=document.getElementById("bkName").value.trim(), p=document.getElementById("bkPhone").value.trim();
+  if(!n || !p){ toast("اكتب الاسم ورقم الموبايل"); return; }
+  const btn = document.getElementById("bkBtn"); btn.disabled = true;
+  try{
+    await db.ref("bookings/"+S.user.uid).push({
+      name:n, phone:normPhone(p),
+      type:document.getElementById("bkType").value, how:document.getElementById("bkHow").value,
+      time:document.getElementById("bkTime").value.trim(), note:document.getElementById("bkNote").value.trim(),
+      status:"new", ts:Date.now()
+    });
+    toast("تم إرسال طلب الحجز ✓ هنتواصل معاك قريب");
+    await loadMine(); location.hash="#/";
+  }catch(e){ btn.disabled=false; toast("حصل خطأ في الإرسال — حاول تاني"); }
+}
+
+/* ---------- Auth (members) ---------- */
+let loginMode = "in"; // in | up
+function vLogin(){
+  if(S.user && !S.isAdmin){ location.hash="#/me"; return ""; }
+  const isIn = loginMode==="in";
+  return `<section><div class="wrap" style="max-width:420px">
+    <div class="sec-t">${isIn?"تسجيل الدخول":"حساب جديد"}</div>
+    <div class="sec-s">برقم موبايلك وكلمة سر — أول مرة؟ اعمل حساب جديد</div>
+    <div class="card">
+      <div class="auth-tabs">
+        <button class="${isIn?'on':''}" onclick="loginMode='in';route()">دخول</button>
+        <button class="${!isIn?'on':''}" onclick="loginMode='up';route()">حساب جديد</button>
+      </div>
+      ${!isIn?`<div class="field"><label>الاسم</label><input id="lgName" placeholder="اسمك"></div>`:""}
+      <div class="field"><label>رقم الموبايل</label><input id="lgPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+      <div class="field"><label>كلمة السر</label><input id="lgPass" type="password" placeholder="6 حروف أو أرقام على الأقل"></div>
+      <button class="btn pri" style="width:100%" id="lgBtn" onclick="doAuth()">${isIn?"دخول":"إنشاء الحساب"}</button>
+      <small style="color:var(--muted);display:block;margin-top:10px">رقمك بيستخدم للدخول فقط — مفيش رسايل SMS في النسخة دي.</small>
+    </div>
+  </div></section>`;
+}
+async function doAuth(){
+  const btn = document.getElementById("lgBtn"); btn.disabled = true;
+  const p = normPhone(document.getElementById("lgPhone").value);
+  const pass = document.getElementById("lgPass").value;
+  if(!/^01\d{9}$/.test(p)){ toast("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)"); btn.disabled=false; return; }
+  if(pass.length < 6){ toast("كلمة السر لازم 6 حروف أو أرقام على الأقل"); btn.disabled=false; return; }
+  try{
+    if(loginMode==="up"){
+      const n=document.getElementById("lgName").value.trim();
+      if(!n){ toast("اكتب اسمك"); btn.disabled=false; return; }
+      const cred = await auth.createUserWithEmailAndPassword(phoneEmail(p), pass);
+      await db.ref("members/"+cred.user.uid).set({ name:n, phone:p, createdAt:Date.now(), active:{} });
+      toast("أهلًا بيك يا "+n.split(" ")[0]+" 👋");
+    } else {
+      await auth.signInWithEmailAndPassword(phoneEmail(p), pass);
+      toast("نورت تاني 👋");
+    }
+    location.hash="#/";
+  }catch(e){ toast(authErr(e)); btn.disabled=false; }
+}
+async function logout(){ await auth.signOut(); location.hash="#/"; toast("سجلت الخروج"); }
+
+function vMe(){
+  if(!S.user){ location.hash="#/login"; return ""; }
+  if(S.isAdmin){ location.hash="#/admin"; return ""; }
+  const prof = S.profile || {name:"", phone:""};
+  const mine = CONFIG.COURSES.filter(c=>isActive(c.id));
+  return `<section><div class="wrap" style="max-width:560px">
+    <div class="sec-t">حسابي</div>
+    <div class="card" style="margin-bottom:16px"><b>${esc(prof.name)}</b><br><small style="color:var(--muted)">${esc(prof.phone)}</small>
+      <div style="margin-top:10px"><button class="btn ghost sm" onclick="logout()">تسجيل خروج</button></div></div>
+    <div class="sec-t" style="font-size:1.05rem">كورساتي المفعّلة</div><div style="margin:8px 0"></div>
+    ${mine.length ? mine.map(c=>`<div class="lesson"><div class="n">✓</div><div class="inf"><b>${esc(c.title)}</b></div><a class="btn pri sm" href="#/course/${c.id}">ادخل</a></div>`).join("") : '<div class="empty">لسه مفيش كورسات مفعّلة</div>'}
+    <div class="sec-t" style="font-size:1.05rem;margin-top:18px">طلبات الدفع</div><div style="margin:8px 0"></div>
+    ${S.myPayments.length ? S.myPayments.map(p=>`<div class="trow"><div class="top"><b>${esc(course(p.courseId)?course(p.courseId).title:p.courseId)}</b>${pBadge(p.status)}</div><small>${new Date(p.ts).toLocaleString("ar-EG")} · ${esc(p.method)}</small></div>`).join("") : '<div class="empty">مفيش طلبات</div>'}
+  </div></section>`;
+}
+function pBadge(s){ return s==="pending"?'<span class="badge pend">قيد المراجعة</span>': s==="approved"?'<span class="badge app">تم التفعيل</span>':'<span class="badge rej">مرفوض</span>'; }
+
+/* ---------- Admin ---------- */
+let adminTab = "payments";
+function vAdmin(){
+  if(!S.isAdmin){
+    if(S.user) return `<section><div class="wrap" style="max-width:380px">
+      <div class="sec-t">لوحة التحكم</div><div class="sec-s">خاصة بإدارة المركز فقط</div>
+      <div class="card">الحساب الحالي حساب عضو، مش حساب إدارة.<br><br><button class="btn ghost sm" onclick="logout()">تسجيل خروج والدخول كإدارة</button></div></section>`;
+    return `<section><div class="wrap" style="max-width:380px">
+      <div class="sec-t">لوحة التحكم</div><div class="sec-s">خاصة بإدارة المركز فقط</div>
+      <div class="card">
+        <div class="field"><label>البريد الإلكتروني</label><input id="adEmail" type="email" placeholder="بريد الإدارة" style="direction:ltr;text-align:left"></div>
+        <div class="field"><label>كلمة السر</label><input id="adPass" type="password" placeholder="••••••••"></div>
+        <button class="btn pri" style="width:100%" id="adBtn" onclick="adminLogin()">دخول</button>
+      </div></section>`;
+  }
+  const tabs = [["payments","طلبات الدفع"],["bookings","حجوزات الاستشارات"],["members","الأعضاء"],["settings","الإعدادات"]];
+  return `<section><div class="wrap">
+    <div class="sec-t">لوحة التحكم</div>
+    <div style="margin-bottom:14px"><button class="btn ghost sm" onclick="logout()">تسجيل خروج الإدارة</button></div>
+    <div class="tabs">${tabs.map(t=>`<button class="${adminTab===t[0]?'on':''}" onclick="adminTab='${t[0]}';route()">${t[1]}</button>`).join("")}</div>
+    ${ adminTab==="payments" ? adminPayments() : adminTab==="bookings" ? adminBookings() : adminTab==="members" ? adminMembers() : adminSettings() }
+  </div></section>`;
+}
+async function adminLogin(){
+  const btn = document.getElementById("adBtn"); btn.disabled = true;
+  const em = document.getElementById("adEmail").value.trim();
+  const ps = document.getElementById("adPass").value;
+  try{
+    await auth.signInWithEmailAndPassword(em, ps);
+    if(!S.isAdmin){ toast("الحساب ده مش حساب إدارة"); await auth.signOut(); }
+  }catch(e){ toast(authErr(e)); }
+  btn.disabled = false;
+}
+function adminPayments(){
+  if(!S.allPayments.length) return '<div class="empty">مفيش طلبات دفع لسه</div>';
+  return S.allPayments.map(p=>`<div class="trow">
+    <div class="top"><div><b>${esc(p.name)}</b> · <small>${esc(p.phone)}</small><br>
+      <small>${esc(course(p.courseId)?course(p.courseId).title:p.courseId)} · ${esc(p.method)} · ${new Date(p.ts).toLocaleString("ar-EG")}</small></div>
+      ${pBadge(p.status)}</div>
+    ${p.receipt?`<img class="rcp" src="${p.receipt}" onclick="window.open(this.src)">`:""}
+    ${p.status==="pending"?`<div class="acts">
+      <button class="btn ok sm" onclick="approvePay('${p._uid}','${p._key}','${p.courseId}')">✓ تفعيل الكورس</button>
+      <button class="btn bad sm" onclick="rejectPay('${p._uid}','${p._key}')">✗ رفض</button></div>`:""}
+  </div>`).join("");
+}
+async function approvePay(ownerUid, pid, cid){
+  try{
+    await db.ref("payments/"+ownerUid+"/"+pid+"/status").set("approved");
+    await db.ref("members/"+ownerUid+"/active/"+cid).set(true);
+    await loadAdmin(); route(); toast("تم التفعيل ✓");
+  }catch(e){ toast("حصل خطأ — حاول تاني"); }
+}
+async function rejectPay(ownerUid, pid){
+  try{ await db.ref("payments/"+ownerUid+"/"+pid+"/status").set("rejected"); await loadAdmin(); route(); }
+  catch(e){ toast("حصل خطأ"); }
+}
+function adminBookings(){
+  if(!S.allBookings.length) return '<div class="empty">مفيش حجوزات لسه</div>';
+  return S.allBookings.map(b=>`<div class="trow">
+    <div class="top"><div><b>${esc(b.name)}</b> · <small>${esc(b.phone)}</small><br>
+      <small>${esc(b.type)} · ${esc(b.how)} · ${esc(b.time||"موعد مفتوح")} · ${new Date(b.ts).toLocaleString("ar-EG")}</small>
+      ${b.note?`<div style="margin-top:6px;color:var(--muted);font-size:.85rem">"${esc(b.note)}"</div>`:""}</div>
+      <span class="badge ${b.status==="done"?"app":""}">${b.status==="done"?"اتواصلنا":"جديد"}</span></div>
+    ${b.status!=="done"?`<div class="acts"><button class="btn pri sm" onclick="doneBooking('${b._uid}','${b._key}')">✓ تم التواصل</button></div>`:""}
+  </div>`).join("");
+}
+async function doneBooking(ownerUid, bid){
+  try{ await db.ref("bookings/"+ownerUid+"/"+bid+"/status").set("done"); await loadAdmin(); route(); }
+  catch(e){ toast("حصل خطأ"); }
+}
+function adminMembers(){
+  if(!S.allMembers.length) return '<div class="empty">مفيش أعضاء لسه</div>';
+  return S.allMembers.map(m=>{
+    const acts = m.active ? Object.keys(m.active).filter(k=>m.active[k]).map(cid=>course(cid)?course(cid).title:cid) : [];
+    return `<div class="trow"><div class="top"><div><b>${esc(m.name||"(بدون اسم)")}</b> · <small>${esc(m.phone||"")}</small><br>
+      <small>${acts.length?("كورسات مفعّلة: "+acts.map(esc).join("، ")):"مفيش كورسات مفعّلة"}</small></div></div></div>`;
+  }).join("");
+}
+function adminSettings(){
+  return `<div class="card" style="max-width:480px">
+    <h3>إعدادات الدفع والتواصل</h3>
+    <div class="desc">الأرقام دي بتظهر للأعضاء في صفحة الاشتراك والفوتر — عدّلها واحفظ.</div>
+    <div class="field"><label>رقم فودافون كاش</label><input id="cfVf" value="${esc(cfg("VODAFONE_CASH"))}" style="direction:ltr;text-align:left"></div>
+    <div class="field"><label>عنوان إنستاباي</label><input id="cfIp" value="${esc(cfg("INSTAPAY"))}" style="direction:ltr;text-align:left"></div>
+    <div class="field"><label>رقم واتساب</label><input id="cfWa" value="${esc(cfg("WHATSAPP"))}" style="direction:ltr;text-align:left"></div>
+    <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="cfPay" ${cfg("PAYMENTS_ENABLED")?"checked":""}> تفعيل استقبال المدفوعات (شيل العلامة والأرقام بتختفي عن الأعضاء)</label></div>
+    <button class="btn pri" onclick="saveSettings()">حفظ</button>
+  </div>`;
+}
+async function saveSettings(){
+  try{
+    await db.ref("siteConfig").set({
+      VODAFONE_CASH: document.getElementById("cfVf").value.trim(),
+      INSTAPAY: document.getElementById("cfIp").value.trim(),
+      WHATSAPP: document.getElementById("cfWa").value.trim(),
+      PAYMENTS_ENABLED: document.getElementById("cfPay").checked
+    });
+    await loadSiteCfg(); nav(); toast("اتحفظت الإعدادات ✓");
+  }catch(e){ toast("حصل خطأ في الحفظ"); }
+}
+
+loadSiteCfg().finally(()=>route());
+route();
+</script>
+</body>
+</html>
