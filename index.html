@@ -139,6 +139,7 @@ const CONFIG = {
   // 💳 الدفع اليدوي — حط الأرقام الحقيقية هنا (أو من لوحة التحكم)
   VODAFONE_CASH: "01041929547",
   INSTAPAY: "",                         // فاضي = مخفي لحد ما يتحدد عنوان إنستاباي
+  SHOW_PRICES: false,                    // أسعار الكورسات مخفية لحد ما الأسعار الحقيقية تتحدد (فعّلها من لوحة التحكم)
   PAYMENTS_ENABLED: false,               // ⬅️ خليها true لما أرقام الدفع الحقيقية توصل
 
   // 📞 التواصل
@@ -267,6 +268,7 @@ async function loadAdmin(){
   const mem = await db.ref("members").once("value");
   S.allMembers = await snapToList(mem);
 }
+function priceOn(c){ return !!(cfg("SHOW_PRICES") && c && c.price); }
 async function loadSiteCfg(){
   const v = (await db.ref("siteConfig").once("value")).val();
   S.siteCfg = v || {};
@@ -372,7 +374,7 @@ function vCourses(){
         <span class="badge">${c.lessons.length} دروس</span>
         ${act?'<span class="badge app">✓ مفعّل عندك</span>': pend?'<span class="badge pend">قيد مراجعة الدفع</span>':''}
         <div class="meta">
-          <span class="price">${c.price} جنيه</span>
+          ${priceOn(c)?`<span class="price">${c.price} جنيه</span>`:"<span></span>"}
           <a class="btn pri sm" href="#/course/${c.id}">${act?"ادخل الكورس":"التفاصيل"}</a>
         </div>
       </div>`;
@@ -389,7 +391,7 @@ function vCourse(cid){
     <h1 class="sec-t" style="margin-top:8px">${esc(c.title)}</h1>
     <p class="sec-s">${esc(c.desc)}</p>
     ${!act && !pend ? `<div class="card" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <div><b>سعر الكورس: <span class="price">${c.price} جنيه</span></b><br><small style="color:var(--muted)">الدفع بفودافون كاش، والتفعيل بعد مراجعة التحويل</small></div>
+      <div>${priceOn(c)?`<b>سعر الكورس: <span class="price">${c.price} جنيه</span></b><br>`:""}<small style="color:var(--muted)">الدفع بفودافون كاش، والتفعيل بعد مراجعة التحويل</small></div>
       ${S.user ? `<a class="btn gold" href="#/pay/${c.id}">اشترك دلوقتي</a>` : `<a class="btn gold" href="#/login">سجّل الأول عشان تشترك</a>`}
     </div>` : ""}
     ${pend ? `<div class="notice">⏳ طلب الدفع بتاعك تحت المراجعة. هيتفعل الكورس بعد تأكيد التحويل.</div>` : ""}
@@ -426,7 +428,7 @@ function vPay(cid){
   if(isActive(cid)){ location.hash="#/course/"+cid; return ""; }
   return `<section><div class="wrap" style="max-width:560px">
     <div class="sec-t">الاشتراك في: ${esc(c.title)}</div>
-    <div class="sec-s">السعر: <b class="price">${c.price} جنيه</b></div>
+    ${priceOn(c)?`<div class="sec-s">السعر: <b class="price">${c.price} جنيه</b></div>`:""}
     ${ cfg("PAYMENTS_ENABLED") ? `
     <div class="notice">حوّل المبلغ على أي طريقة من دول، وارفع صورة التحويل. بعد المراجعة هيتفعل الكورس على حسابك (<b>${esc(S.profile?S.profile.phone:"")}</b>).</div>
     <div class="paynum"><small>فودافون كاش</small><b>${esc(cfg("VODAFONE_CASH"))}</b></div>
@@ -663,6 +665,7 @@ function adminSettings(){
     <div class="field"><label>عنوان إنستاباي</label><input id="cfIp" value="${esc(cfg("INSTAPAY"))}" style="direction:ltr;text-align:left"></div>
     <div class="field"><label>رقم واتساب</label><input id="cfWa" value="${esc(cfg("WHATSAPP"))}" style="direction:ltr;text-align:left"></div>
     <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="cfPay" ${cfg("PAYMENTS_ENABLED")?"checked":""}> تفعيل استقبال المدفوعات (شيل العلامة والأرقام بتختفي عن الأعضاء)</label></div>
+    <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="cfPrice" ${cfg("SHOW_PRICES")?"checked":""}> إظهار أسعار الكورسات (مخفية لحد ما الأسعار الحقيقية تتحدد)</label></div>
     <button class="btn pri" onclick="saveSettings()">حفظ</button>
   </div>`;
 }
@@ -672,7 +675,8 @@ async function saveSettings(){
       VODAFONE_CASH: document.getElementById("cfVf").value.trim(),
       INSTAPAY: document.getElementById("cfIp").value.trim(),
       WHATSAPP: document.getElementById("cfWa").value.trim(),
-      PAYMENTS_ENABLED: document.getElementById("cfPay").checked
+      PAYMENTS_ENABLED: document.getElementById("cfPay").checked,
+      SHOW_PRICES: document.getElementById("cfPrice").checked
     });
     await loadSiteCfg(); nav(); toast("اتحفظت الإعدادات ✓");
   }catch(e){ toast("حصل خطأ في الحفظ"); }
