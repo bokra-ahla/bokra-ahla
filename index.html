@@ -101,6 +101,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .auth-tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 @media(max-width:600px){.hero .wrap{flex-direction:column;text-align:center}.hero .cta{justify-content:center}.hero p{margin:0 auto}.hd nav a{padding:5px 8px;font-size:.78rem}}
 @media(max-width:700px){.hd{flex-wrap:wrap;gap:6px 10px;padding:8px 12px}.hd .logo{width:36px;height:36px;font-size:1rem}.hd .t{flex:1 1 0;min-width:0}.hd .t b{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd .t small{display:none}.hd nav{flex:0 0 100%;order:3;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:2px;padding-bottom:2px;scrollbar-width:none}.hd nav::-webkit-scrollbar{display:none}.hd nav a{white-space:nowrap;flex:0 0 auto;padding:5px 10px;font-size:.82rem}.hero{padding:24px 0 20px}html,body{overflow-x:hidden}}
+body{padding-bottom:64px}
+.wa-fab{position:fixed;bottom:16px;left:16px;z-index:60;background:#25d366;color:#fff;border-radius:99px;padding:11px 18px;font-weight:800;font-size:.92rem;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px}
+.wa-fab svg{width:22px;height:22px;fill:#fff}
+.hero{background:radial-gradient(1200px 400px at 80% -10%,#d8ebe8,transparent),linear-gradient(180deg,#eef5f3,var(--cream));padding:44px 0 34px}
+.hero .ph{width:200px;height:200px;border:5px solid #fff;box-shadow:0 12px 34px rgba(15,94,92,.3),0 0 0 6px rgba(201,162,39,.35)}
+.hero h1{font-size:2rem}
+.wis{background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;border-radius:20px;padding:24px 22px;text-align:center}
+.wis small{opacity:.8;display:block;margin-bottom:8px;font-size:.8rem}
+.wis q{font-size:1.25rem;font-weight:700;line-height:1.9;quotes:none;display:block}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+.faq summary{font-weight:700;cursor:pointer;color:var(--teal-dark)}
+.faq p{color:var(--muted);margin-top:8px;font-size:.92rem}
+.chk{list-style:none;padding:0}.chk li{padding:6px 0 6px 0;display:flex;gap:8px;align-items:flex-start}.chk li:before{content:"✓";color:var(--teal);font-weight:800}
+.legal{max-width:720px}.legal h2{font-size:1.1rem;color:var(--teal-dark);margin:18px 0 6px}.legal p,.legal li{color:#33423f;line-height:1.95;font-size:.95rem}.legal ul{padding-right:20px}
+footer .lg a{color:#cfe3e0;margin-left:12px;font-size:.85rem}
+@media(max-width:700px){.hero .ph{width:170px;height:170px}.hero h1{font-size:1.6rem}.wa-fab{padding:10px 14px;font-size:.85rem}}
 .pvbanner{background:#b45309;color:#fff;text-align:center;font-weight:700;font-size:.85rem;padding:7px 10px}
 </style>
 </head>
@@ -117,10 +133,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 
 <main id="app"><div class="spin">⏳ جاري التحميل...</div></main>
 
+<a class="wa-fab" id="waFab" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>اسأل د. ساره</a>
 <footer>
   <div class="wrap">
     <div><b id="fName" style="color:#fff">مركز بكره أحلى</b><br><span id="fDoc"></span></div>
     <div id="fContact"></div>
+    <div class="lg" style="flex-basis:100%;margin-top:6px"><a href="#/privacy">سياسة الخصوصية</a><a href="#/terms">الشروط والأحكام</a></div>
   </div>
 </footer>
 
@@ -149,6 +167,24 @@ const CONFIG = {
   // 👑 حساب الإدارة (بريد مدير المركز)
   ADMIN_EMAIL: "bokraahla.sara@gmail.com",
 
+  // 💬 حكمة اليوم — كل سطر حكمة (نماذج مؤقتة، تتغير من لوحة التحكم > الإعدادات)
+  WISDOM: [
+    "ابدأ بخطوة صغيرة النهارده، فالتغيير الكبير بيتبني من عادات بسيطة.",
+    "اسمع عشان تفهم، مش عشان ترد.",
+    "اللي بتديه لنفسك من وقت للراحة، بيرجعلك طاقة لكل اللي حواليك.",
+    "مش لازم تكون كامل، كفاية تكون صادق مع نفسك.",
+    "الكلمة الطيبة بتفتح أبواب مش بتفتحها الحجج.",
+    "الحدود الصحية في العلاقات مش قسوة، دي احترام للطرفين.",
+    "كل يوم جديد فرصة تبدأ فيها من أول وجديد."
+  ],
+  FAQ: [
+    { q: "إزاي أشترك في كورس؟", a: "سجّل برقم موبايلك، اختار الكورس، حوّل على رقم فودافون كاش وابعت صورة التحويل. بعد المراجعة بنفتح لك الكورس على حسابك." },
+    { q: "امتى بيتفعل الكورس بعد التحويل؟", a: "بعد ما فريق المركز يراجع صورة التحويل. هتشوف حالة الطلب في صفحة حسابي." },
+    { q: "أقدر أتفرج على الدروس أكتر من مرة؟", a: "أيوه، الكورس بيفضل مفتوح على حسابك وتقدر ترجع له في أي وقت." },
+    { q: "فيه درس مجاني أجرب بيه؟", a: "أول درس في كل كورس متاح مجانًا عشان تتعرف على الأسلوب." },
+    { q: "لو عندي سؤال قبل ما أشترك؟", a: "كلّمنا على واتساب من الزرار الأخضر وهنرد عليك." }
+  ],
+
   // ▶️ فيديوهات يوتيوب "غير مدرج" — كود الفيديو من الرابط بعد v=
   YT_INTRO: "",
 
@@ -169,6 +205,8 @@ const CONFIG = {
       title: "أساسيات التنمية البشرية",
       desc: "مدخل عملي لفهم نفسك وتطوير حياتك اليومية: الثقة، إدارة الوقت، والتوازن النفسي.",
       price: 250,
+      audience: ["أي حد عايز يفهم نفسه ويرتب يومه", "اللي حاسس إن وقته وطاقته مش مظبوطين"],
+      testimonials: [],
       lessons: [
         { t: "مقدمة: إيه هي التنمية البشرية؟", d: "10 دقائق", free: true,  yt: "" },
         { t: "بناء الثقة بالنفس",               d: "12 دقيقة", free: false, yt: "" },
@@ -181,6 +219,8 @@ const CONFIG = {
       title: "فن العلاقات الناجحة",
       desc: "مهارات التواصل وحل الخلافات وبناء علاقات صحية مع الشريك والأسرة والزمايل.",
       price: 300,
+      audience: ["الأزواج والمخطوبين", "أي حد عايز يحسّن علاقاته مع اللي حواليه"],
+      testimonials: [],
       lessons: [
         { t: "ليه العلاقات بتبوظ؟",      d: "9 دقائق",  free: true,  yt: "" },
         { t: "الاستماع الفعّال",          d: "13 دقيقة", free: false, yt: "" },
@@ -193,6 +233,8 @@ const CONFIG = {
       title: "تربية إيجابية للأبناء",
       desc: "للأمهات والآباء: أدوات عملية للتعامل مع الأطفال والمراهقين بدون صراع.",
       price: 280,
+      audience: ["الأمهات والآباء", "اللي بيتعامل مع أطفال ومراهقين"],
+      testimonials: [],
       lessons: [
         { t: "عقلية الطفل في كل مرحلة",   d: "12 دقيقة", free: true,  yt: "" },
         { t: "التعزيز بدل العقاب",         d: "10 دقائق", free: false, yt: "" },
@@ -268,6 +310,11 @@ async function loadAdmin(){
   const mem = await db.ref("members").once("value");
   S.allMembers = await snapToList(mem);
 }
+function wisdomList(){
+  const w = S.siteCfg.WISDOM; let a = Array.isArray(w) ? w : (typeof w==="string" ? w.split("\n") : CONFIG.WISDOM);
+  a = a.map(x=>String(x).trim()).filter(Boolean); return a.length ? a : CONFIG.WISDOM;
+}
+function todayWisdom(){ const a = wisdomList(); return a[Math.floor(Date.now()/86400000) % a.length]; }
 function priceOn(c){ return !!(cfg("SHOW_PRICES") && c && c.price); }
 async function loadSiteCfg(){
   const v = (await db.ref("siteConfig").once("value")).val();
@@ -295,6 +342,7 @@ function nav(){
     `<a href="#/">الرئيسية</a><a href="#/courses">الكورسات</a><a href="#/consult">احجز استشارة</a>` +
     (u ? `<a href="#/me">👤 ${esc(name||"حسابي")}</a>` : `<a href="#/login">دخول</a>`) +
     `<a href="#/admin">لوحة التحكم</a>`;
+  document.getElementById("waFab").href = 'https://wa.me/' + cfg("WHATSAPP") + '?text=' + encodeURIComponent('السلام عليكم يا دكتورة ساره، عندي سؤال');
   document.getElementById("hName").textContent = CONFIG.CENTER_NAME;
   document.getElementById("hDoc").textContent = CONFIG.DOCTOR_NAME + " · " + CONFIG.DOCTOR_TITLE;
   document.getElementById("fName").textContent = CONFIG.CENTER_NAME;
@@ -312,6 +360,8 @@ function route(){
   if(h.startsWith("#/course/")) return app.innerHTML = vCourse(h.split("/")[2]);
   if(h.startsWith("#/pay/")) return app.innerHTML = vPay(h.split("/")[2]);
   if(h === "#/consult") return app.innerHTML = vConsult();
+  if(h === "#/privacy") return app.innerHTML = vPrivacy();
+  if(h === "#/terms") return app.innerHTML = vTerms();
   if(h === "#/login") return app.innerHTML = vLogin();
   if(h === "#/me") return app.innerHTML = vMe();
   if(h === "#/admin") return app.innerHTML = vAdmin();
@@ -336,6 +386,8 @@ function vHome(){
     </div>
   </div></div>
 
+  <section style="padding-bottom:0"><div class="wrap"><div class="wis"><small>حكمة اليوم · سلسلة «حكمة في دقيقة»</small><q>${esc(todayWisdom())}</q></div></div></section>
+
   <section><div class="wrap">
     <div class="sec-t">إزاي بتشتغل المنصة؟</div>
     <div class="sec-s">٣ خطوات بسيطة وتبدأ تتعلم</div>
@@ -359,6 +411,26 @@ function vHome(){
     ${ yt ? `<div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}" allowfullscreen title="فيديو تعريفي"></iframe></div>`
           : `<div class="vbox">🎬 الفيديو التعريفي هيتحط هنا قريب</div>` }
   </div></section>`;
+}
+
+
+function vPrivacy(){
+  return `<section><div class="wrap legal"><div class="sec-t">سياسة الخصوصية</div><div class="sec-s">آخر تحديث: نسخة تجريبية</div>
+  <h2>البيانات اللي بنجمعها</h2><ul><li>الاسم ورقم الموبايل وكلمة السر (محفوظة بشكل مشفّر عند مزوّد الدخول).</li><li>صورة إيصال التحويل اللي بترفعها عشان نفعّل الكورس.</li><li>بيانات طلب الاستشارة (الموضوع والوقت المناسب).</li></ul>
+  <h2>ليه بنستخدمها</h2><p>لتفعيل الكورسات على حسابك، وتأكيد الدفع، وترتيب مواعيد الاستشارات والتواصل معاك بخصوصها. مش بنبيع بياناتك ولا بنشاركها مع أي جهة إعلانية.</p>
+  <h2>الاستشارات وخصوصيتها</h2><p>الاستشارة ممكن تتضمن مواضيع شخصية وحساسة. اللي بتكتبه في طلب الحجز بيوصل لفريق المركز المسؤول عن الحجز بس، وبيتعامل معاه بسرية. ابعد عن كتابة بيانات حساسة جدًا في نموذج الحجز، وناقشها في الجلسة نفسها.</p>
+  <h2>مدة الاحتفاظ</h2><p>بنحتفظ بإيصالات التحويل وطلبات الحجز المدة اللازمة لمراجعة الدفع وخدمتك، وبعدها بتتحذف. تقدر تطلب حذف حسابك وبياناتك في أي وقت بالتواصل معانا على واتساب.</p>
+  <h2>الأمان</h2><p>البيانات بتتخزن على خدمة سحابية آمنة (Firebase)، والوصول لطلبات الدفع والحجز محصور في إدارة المركز.</p>
+  <h2>التواصل</h2><p>لأي استفسار عن بياناتك كلّمنا على واتساب: ${esc(cfg("WHATSAPP"))}</p></div></section>`;
+}
+function vTerms(){
+  return `<section><div class="wrap legal"><div class="sec-t">الشروط والأحكام</div><div class="sec-s">آخر تحديث: نسخة تجريبية</div>
+  <h2>طبيعة المحتوى</h2><p>الكورسات والمحتوى على المنصة تثقيفية وتدريبية، وهي ليست بديلًا عن العلاج النفسي أو الطبي المتخصص.</p>
+  <h2>الاشتراك والدفع</h2><p>الدفع يدوي عن طريق التحويل (فودافون كاش) وإرسال صورة الإيصال. بيتفعّل الكورس على حسابك بعد مراجعة التحويل من فريق المركز.</p>
+  <h2>الاسترداد</h2><p>لأن المحتوى رقمي بيتفتح فور التفعيل، مفيش استرداد بعد التفعيل إلا في حالات استثنائية بتقدّرها إدارة المركز. للاستفسار كلّمنا على واتساب.</p>
+  <h2>استخدام الحساب</h2><p>الحساب شخصي، ومينفعش مشاركته أو إعادة نشر فيديوهات الكورسات أو ملفاتها. حقوق المحتوى محفوظة للمركز.</p>
+  <h2>الاستشارات</h2><p>الاستشارة جلسة إرشادية بمواعيد بتتفق عليها مع المركز. ممكن يتم تعديل الموعد أو إلغاؤه بالاتفاق.</p>
+  <h2>تعديل الشروط</h2><p>ممكن نحدّث الشروط من وقت للتاني، واستمرارك في استخدام المنصة معناه موافقتك على النسخة الحالية.</p></div></section>`;
 }
 
 function vCourses(){
@@ -395,6 +467,10 @@ function vCourse(cid){
       ${S.user ? `<a class="btn gold" href="#/pay/${c.id}">اشترك دلوقتي</a>` : `<a class="btn gold" href="#/login">سجّل الأول عشان تشترك</a>`}
     </div>` : ""}
     ${pend ? `<div class="notice">⏳ طلب الدفع بتاعك تحت المراجعة. هيتفعل الكورس بعد تأكيد التحويل.</div>` : ""}
+    <div class="sec-t" style="font-size:1.1rem">هتتعلم إيه؟</div>
+    <ul class="chk" style="margin:8px 0 18px">${c.lessons.map(l=>`<li>${esc(l.t)}</li>`).join("")}</ul>
+    ${(c.audience&&c.audience.length) ? `<div class="sec-t" style="font-size:1.1rem">الكورس ده لمين؟</div>
+    <ul class="chk" style="margin:8px 0 18px">${c.audience.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>` : ""}
     <div class="sec-t" style="font-size:1.1rem">الدروس</div>
     <div style="margin:12px 0 18px"></div>
     ${c.lessons.map((l,i)=>{
@@ -407,6 +483,9 @@ function vCourse(cid){
       </div>`;
     }).join("")}
     <div id="lessonBox"></div>
+    ${(c.testimonials&&c.testimonials.length) ? `<div class="sec-t" style="font-size:1.1rem;margin-top:24px">آراء المشتركين</div><div style="margin:8px 0"></div>${c.testimonials.map(t=>`<div class="card" style="margin-bottom:10px">“${esc(t.text)}”<br><small style="color:var(--muted)">${esc(t.name||"")}</small></div>`).join("")}` : ""}
+    <div class="sec-t" style="font-size:1.1rem;margin-top:24px">أسئلة شائعة</div><div style="margin:8px 0"></div>
+    <div class="faq">${CONFIG.FAQ.map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>
   </div></section>`;
 }
 
@@ -666,6 +745,7 @@ function adminSettings(){
     <div class="field"><label>رقم واتساب</label><input id="cfWa" value="${esc(cfg("WHATSAPP"))}" style="direction:ltr;text-align:left"></div>
     <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="cfPay" ${cfg("PAYMENTS_ENABLED")?"checked":""}> تفعيل استقبال المدفوعات (شيل العلامة والأرقام بتختفي عن الأعضاء)</label></div>
     <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="cfPrice" ${cfg("SHOW_PRICES")?"checked":""}> إظهار أسعار الكورسات (مخفية لحد ما الأسعار الحقيقية تتحدد)</label></div>
+    <div class="field"><label>حكمة اليوم (سطر لكل حكمة، بتتبدل يوميًا)</label><textarea id="cfWis" rows="6">${esc(wisdomList().join("\n"))}</textarea></div>
     <button class="btn pri" onclick="saveSettings()">حفظ</button>
   </div>`;
 }
@@ -676,7 +756,8 @@ async function saveSettings(){
       INSTAPAY: document.getElementById("cfIp").value.trim(),
       WHATSAPP: document.getElementById("cfWa").value.trim(),
       PAYMENTS_ENABLED: document.getElementById("cfPay").checked,
-      SHOW_PRICES: document.getElementById("cfPrice").checked
+      SHOW_PRICES: document.getElementById("cfPrice").checked,
+      WISDOM: document.getElementById("cfWis").value
     });
     await loadSiteCfg(); nav(); toast("اتحفظت الإعدادات ✓");
   }catch(e){ toast("حصل خطأ في الحفظ"); }
