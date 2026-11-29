@@ -117,6 +117,11 @@ body{padding-bottom:64px}
 .legal{max-width:720px}.legal h2{font-size:1.1rem;color:var(--teal-dark);margin:18px 0 6px}.legal p,.legal li{color:#33423f;line-height:1.95;font-size:.95rem}.legal ul{padding-right:20px}
 footer .lg a{color:#cfe3e0;margin-left:12px;font-size:.85rem}
 @media(max-width:700px){.hero .ph{width:170px;height:170px}.hero h1{font-size:1.6rem}.wa-fab{padding:10px 14px;font-size:.85rem}}
+.pbar{background:#e6f2f1;border-radius:99px;height:10px;overflow:hidden;margin:6px 0}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:99px}
+.opt{display:block;width:100%;text-align:right;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:9px;font-size:.95rem;font-weight:600;color:var(--ink)}.opt:hover{border-color:var(--teal);background:#f3faf9}
+.res{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}.res .ic{font-size:1.6rem}.res .inf{flex:1}.res .inf b{display:block;color:var(--teal-dark)}.res .inf small{color:var(--muted)}
+.qcard{background:linear-gradient(135deg,#fff,#f3faf9);border:1.5px solid var(--teal);border-radius:18px;padding:20px;text-align:center}
+.badge.done{background:#fdf3d0;color:#8a6a00}
 .pvbanner{background:#b45309;color:#fff;text-align:center;font-weight:700;font-size:.85rem;padding:7px 10px}
 </style>
 </head>
@@ -142,6 +147,8 @@ footer .lg a{color:#cfe3e0;margin-left:12px;font-size:.85rem}
   </div>
 </footer>
 
+<script src="pdfs1.js"></script>
+<script src="pdfs2.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
@@ -183,6 +190,14 @@ const CONFIG = {
     { q: "أقدر أتفرج على الدروس أكتر من مرة؟", a: "أيوه، الكورس بيفضل مفتوح على حسابك وتقدر ترجع له في أي وقت." },
     { q: "فيه درس مجاني أجرب بيه؟", a: "أول درس في كل كورس متاح مجانًا عشان تتعرف على الأسلوب." },
     { q: "لو عندي سؤال قبل ما أشترك؟", a: "كلّمنا على واتساب من الزرار الأخضر وهنرد عليك." }
+  ],
+
+  // 📚 ملفات مجانية — الملفات متخزنة في pdfs1.js و pdfs2.js
+  RESOURCES: [
+    { title: "دليل عشر مهارات للتواصل الصحي", desc: "دليل عملي قصير (صفحتين)", file: "communication-guide" },
+    { title: "عجلة الحياة", desc: "ورقة عمل لرؤية التوازن في حياتك", file: "life-wheel" },
+    { title: "متتبع العادات الأسبوعي", desc: "خطوة صغيرة كل يوم", file: "habit-tracker" },
+    { title: "أي أسلوب تواصل عندك؟", desc: "اختبار ذاتي قصير مع مفتاح التصحيح", file: "communication-style" }
   ],
 
   // ▶️ فيديوهات يوتيوب "غير مدرج" — كود الفيديو من الرابط بعد v=
@@ -339,7 +354,7 @@ function nav(){
   const u = S.user;
   const name = S.profile ? S.profile.name.split(" ")[0] : (S.isAdmin ? "الإدارة" : null);
   document.getElementById("nav").innerHTML =
-    `<a href="#/">الرئيسية</a><a href="#/courses">الكورسات</a><a href="#/consult">احجز استشارة</a>` +
+    `<a href="#/">الرئيسية</a><a href="#/courses">الكورسات</a><a href="#/consult">احجز استشارة</a><a href="#/resources">ملفات مجانية</a>` +
     (u ? `<a href="#/me">👤 ${esc(name||"حسابي")}</a>` : `<a href="#/login">دخول</a>`) +
     `<a href="#/admin">لوحة التحكم</a>`;
   document.getElementById("waFab").href = 'https://wa.me/' + cfg("WHATSAPP") + '?text=' + encodeURIComponent('السلام عليكم يا دكتورة ساره، عندي سؤال');
@@ -360,6 +375,8 @@ function route(){
   if(h.startsWith("#/course/")) return app.innerHTML = vCourse(h.split("/")[2]);
   if(h.startsWith("#/pay/")) return app.innerHTML = vPay(h.split("/")[2]);
   if(h === "#/consult") return app.innerHTML = vConsult();
+  if(h === "#/resources") return app.innerHTML = vResources();
+  if(h === "#/quiz") return app.innerHTML = vQuiz();
   if(h === "#/privacy") return app.innerHTML = vPrivacy();
   if(h === "#/terms") return app.innerHTML = vTerms();
   if(h === "#/login") return app.innerHTML = vLogin();
@@ -388,6 +405,12 @@ function vHome(){
 
   <section style="padding-bottom:0"><div class="wrap"><div class="wis"><small>حكمة اليوم · سلسلة «حكمة في دقيقة»</small><q>${esc(todayWisdom())}</q></div></div></section>
 
+  <section style="padding-bottom:0"><div class="wrap"><div class="qcard">
+    <div class="sec-t" style="font-size:1.2rem">اكتشف نمط تواصلك في العلاقات</div>
+    <p style="color:var(--muted);margin:6px 0 12px">اختبار قصير مجاني، ٨ أسئلة وتعرف نتيجتك وتاخد كورس مقترح. مفيش بيانات بتتحفظ.</p>
+    <a class="btn gold" href="#/quiz" onclick="quizReset()">ابدأ الاختبار</a>
+  </div></div></section>
+
   <section><div class="wrap">
     <div class="sec-t">إزاي بتشتغل المنصة؟</div>
     <div class="sec-s">٣ خطوات بسيطة وتبدأ تتعلم</div>
@@ -403,6 +426,13 @@ function vHome(){
     <div class="sec-s">${esc(CONFIG.DOCTOR_NAME)} · مديرة مركز بكره أحلى للتدريب والاستشارات</div>
     <p style="max-width:680px;line-height:1.9">مركز بكرة أحلى للتدريب والاستشارات في طنطا، وبتديره ${esc(CONFIG.DOCTOR_NAME)}. المركز بينظم مؤتمرات تدريبية، منها مؤتمر في التربية الخاصة والتأهيل النفسي والتربوي بالتعاون مع أكاديمية لذوي الاحتياجات الخاصة.</p>
     <p style="max-width:680px;line-height:1.9">وبتشارك ${esc(CONFIG.DOCTOR_NAME)} فيديوهات قصيرة في سلسلة «حكمة في دقيقة». تابعها على <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">فيسبوك</a>.</p>
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap">
+    <div class="sec-t">مقالات وملفات مجانية</div>
+    <div class="sec-s">أدلة وأوراق عمل تحمّلها وتستفيد منها</div>
+    ${CONFIG.RESOURCES.slice(0,2).map(r=>`<div class="res"><div class="ic">📄</div><div class="inf"><b>${esc(r.title)}</b><span class="badge free">نموذج مجاني</span></div><button class="btn pri sm" onclick="dlPdf('${esc(r.file)}')">تحميل</button></div>`).join("")}
+    <a href="#/resources" style="color:var(--teal);font-weight:700">كل الملفات المجانية ←</a>
   </div></section>
 
   <section style="padding-top:0"><div class="wrap">
@@ -431,6 +461,88 @@ function vTerms(){
   <h2>استخدام الحساب</h2><p>الحساب شخصي، ومينفعش مشاركته أو إعادة نشر فيديوهات الكورسات أو ملفاتها. حقوق المحتوى محفوظة للمركز.</p>
   <h2>الاستشارات</h2><p>الاستشارة جلسة إرشادية بمواعيد بتتفق عليها مع المركز. ممكن يتم تعديل الموعد أو إلغاؤه بالاتفاق.</p>
   <h2>تعديل الشروط</h2><p>ممكن نحدّث الشروط من وقت للتاني، واستمرارك في استخدام المنصة معناه موافقتك على النسخة الحالية.</p></div></section>`;
+}
+
+/* ---------- Free resources ---------- */
+function dlPdf(k){
+  const b = window.PDFS && window.PDFS[k]; if(!b){ toast("الملف مش متاح دلوقتي"); return; }
+  const bin = atob(b), u8 = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([u8],{type:"application/pdf"}));
+  const a = document.createElement("a"); a.href=url; a.download=k+".pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function vResources(){
+  return `<section><div class="wrap" style="max-width:720px">
+    <div class="sec-t">مقالات وملفات مجانية</div>
+    <div class="sec-s">حمّلها واستفيد منها، من غير تسجيل</div>
+    ${CONFIG.RESOURCES.map(r=>`<div class="res"><div class="ic">📄</div><div class="inf"><b>${esc(r.title)}</b><small>${esc(r.desc||"")}</small><br><span class="badge free">نموذج مجاني</span></div><button class="btn pri sm" onclick="dlPdf('${esc(r.file)}')">تحميل</button></div>`).join("")}
+    <div class="notice" style="margin-top:14px">ملفات المقالات والمواد الجديدة هتتضاف هنا تباعًا.</div>
+  </div></section>`;
+}
+
+/* ---------- Quiz: communication style ---------- */
+const QUIZ = {
+  styles: {
+    a:{ n:"المتجنّب", d:"بتقدّم راحة الآخرين على احتياجك. ابدأ بجملة صغيرة: «أنا رأيي مختلف قليلًا»، وجرّب تقول «لا» مرة هذا الأسبوع." },
+    g:{ n:"المندفع", d:"بتتكلم بقوة وممكن اللي حواليك يحسوا بالضغط. جرّب تاخد نفس قبل الرد، وتستخدم صيغة «أنا أشعر»." },
+    i:{ n:"غير المباشر", d:"بتعبّر بالتلميح والتصرف. جرّب تقول المطلوب صراحة وبلطف بدل ما تستنى الآخر يفهم." },
+    w:{ n:"الواثق المتوازن", d:"بتحترم نفسك والآخرين. حافظ على ده وشارك اللي حواليك مهاراتك." }
+  },
+  qs: [
+    ["أتجنب المواجهة حتى لو كنت منزعجًا","a"],
+    ["أرفع صوتي عندما لا يُسمع كلامي","g"],
+    ["ألمّح بدل أن أقول ما أريد صراحة","i"],
+    ["أقول رأيي بهدوء واحترام حتى لو خالفني الآخرون","w"],
+    ["أوافق على أشياء لا أرغب بها كي لا أغضب أحدًا","a"],
+    ["أنتقد الآخرين بحدة أو أسخر منهم","g"],
+    ["أصمت وأبتعد عندما أغضب ثم أظهر ذلك بتصرفات","i"],
+    ["أطلب ما أحتاجه بوضوح وبأسلوب لطيف","w"]
+  ],
+  opts: ["نادرًا","أحيانًا","كثيرًا","دائمًا"]
+};
+let Q = { i:0, sc:{a:0,g:0,i:0,w:0}, done:false };
+function quizReset(){ Q = { i:0, sc:{a:0,g:0,i:0,w:0}, done:false }; route(); }
+function quizAns(v){
+  const q = QUIZ.qs[Q.i]; Q.sc[q[1]] += v;
+  if(Q.i < QUIZ.qs.length-1) Q.i++; else Q.done = true;
+  route();
+}
+function vQuiz(){
+  if(!Q.done){
+    const q = QUIZ.qs[Q.i], pct = Math.round(Q.i/QUIZ.qs.length*100);
+    return `<section><div class="wrap" style="max-width:560px">
+      <div class="sec-t">اكتشف نمط تواصلك في العلاقات</div>
+      <div class="sec-s">سؤال ${Q.i+1} من ${QUIZ.qs.length} · اختبار ذاتي مش تشخيص نفسي</div>
+      <div class="pbar"><i style="width:${pct}%"></i></div>
+      <div class="card" style="margin:16px 0"><b style="font-size:1.05rem;line-height:1.9">${esc(q[0])}</b></div>
+      ${QUIZ.opts.map((o,k)=>`<button class="opt" onclick="quizAns(${k+1})">${o}</button>`).join("")}
+    </div></section>`;
+  }
+  const keys = ["w","a","g","i"];
+  let best = keys.reduce((b,k)=> Q.sc[k] > Q.sc[b] ? k : b, "w");
+  const st = QUIZ.styles[best];
+  const msg = "السلام عليكم يا دكتورة ساره، عملت اختبار نمط التواصل ونتيجتي: " + st.n;
+  return `<section><div class="wrap" style="max-width:560px">
+    <div class="sec-t">نتيجتك</div>
+    <div class="qcard" style="margin:14px 0"><div style="font-size:2rem">✨</div><h2 style="color:var(--teal-dark);margin:6px 0">${st.n}</h2><p style="color:var(--muted);line-height:1.9">${st.d}</p></div>
+    <div class="card" style="margin-bottom:14px"><b>درجاتك</b>${keys.map(k=>`<div style="margin-top:10px;font-size:.88rem">${QUIZ.styles[k].n} <span style="float:left">${Q.sc[k]}/8</span><div class="pbar"><i style="width:${Q.sc[k]/8*100}%"></i></div></div>`).join("")}</div>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:14px">الأعلى درجة هو أسلوبك الغالب، لكننا كلنا بنستخدم الأساليب الأربعة بحسب الموقف. الهدف إن درجة «الواثق المتوازن» ترتفع تدريجيًا. نتيجتك مش بتتحفظ في أي مكان.</p>
+    ${course("c2") ? `<div class="card" style="margin-bottom:14px"><b>كورس مقترح ليك</b><br><span style="color:var(--teal-dark);font-weight:700">${esc(course("c2").title)}</span><br><small style="color:var(--muted)">${esc(course("c2").desc)}</small><div style="margin-top:10px"><a class="btn pri sm" href="#/course/c2">شوف الكورس</a></div></div>` : ""}
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${esc(cfg("WHATSAPP"))}?text=${encodeURIComponent(msg)}">ابعت نتيجتك لد. ساره (اختياري)</a><button class="btn ghost" onclick="quizReset()">ابدأ من جديد</button></div>
+  </div></section>`;
+}
+
+/* ---------- Course progress (saved on this device only) ---------- */
+function progKey(cid){ return "bk_prog_" + (S.user?S.user.uid:"x") + "_" + cid; }
+function getProg(cid){ try{ return JSON.parse(localStorage.getItem(progKey(cid))||"[]"); }catch(e){ return []; } }
+function toggleDone(cid, i){
+  const p = getProg(cid), k = p.indexOf(i);
+  if(k>=0) p.splice(k,1); else p.push(i);
+  try{ localStorage.setItem(progKey(cid), JSON.stringify(p)); }catch(e){}
+  route(); setTimeout(()=>openLesson(cid,i),0);
+}
+function progBar(c){
+  const total = c.lessons.length, n = getProg(c.id).filter(i=>i<total).length;
+  return `<div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center"><b>تقدمك في الكورس</b>${n===total?'<span class="badge done">🏅 أكملت الكورس</span>':`<small style="color:var(--muted)">${n} من ${total} دروس</small>`}</div><div class="pbar"><i style="width:${Math.round(n/total*100)}%"></i></div></div>`;
 }
 
 function vCourses(){
@@ -467,6 +579,7 @@ function vCourse(cid){
       ${S.user ? `<a class="btn gold" href="#/pay/${c.id}">اشترك دلوقتي</a>` : `<a class="btn gold" href="#/login">سجّل الأول عشان تشترك</a>`}
     </div>` : ""}
     ${pend ? `<div class="notice">⏳ طلب الدفع بتاعك تحت المراجعة. هيتفعل الكورس بعد تأكيد التحويل.</div>` : ""}
+    ${act ? progBar(c) : ""}
     <div class="sec-t" style="font-size:1.1rem">هتتعلم إيه؟</div>
     <ul class="chk" style="margin:8px 0 18px">${c.lessons.map(l=>`<li>${esc(l.t)}</li>`).join("")}</ul>
     ${(c.audience&&c.audience.length) ? `<div class="sec-t" style="font-size:1.1rem">الكورس ده لمين؟</div>
@@ -479,6 +592,7 @@ function vCourse(cid){
         <div class="n">${i+1}</div>
         <div class="inf"><b>${esc(l.t)}</b><small>${esc(l.d)}</small></div>
         ${l.free ? '<span class="badge free">مجاني</span>' : open ? '<span class="badge app">متاح</span>' : '<span class="badge lock">🔒</span>'}
+        ${act && getProg(c.id).includes(i) ? '<span class="badge app">✓ تم</span>' : ""}
         ${open ? `<button class="btn pri sm" onclick="openLesson('${c.id}',${i})">شغّل</button>` : ""}
       </div>`;
     }).join("")}
@@ -497,6 +611,7 @@ function openLesson(cid, i){
     <div style="margin:10px 0"></div>
     ${ l.yt ? `<div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/${esc(l.yt)}" allowfullscreen></iframe></div>`
             : `<div class="vbox">🎬 فيديو الدرس ده هيترفع قريب (يوتيوب غير مدرج)</div>` }
+    ${ isActive(cid) ? `<button class="btn ${getProg(cid).includes(i)?'ghost':'gold'} sm" onclick="toggleDone('${cid}',${i})">${getProg(cid).includes(i)?'شيل علامة الإكمال':'علّم الدرس كمكتمل ✓'}</button>` : "" }
   </div>`;
   box.scrollIntoView({behavior:"smooth"});
 }
@@ -651,7 +766,7 @@ function vMe(){
     <div class="card" style="margin-bottom:16px"><b>${esc(prof.name)}</b><br><small style="color:var(--muted)">${esc(prof.phone)}</small>
       <div style="margin-top:10px"><button class="btn ghost sm" onclick="logout()">تسجيل خروج</button></div></div>
     <div class="sec-t" style="font-size:1.05rem">كورساتي المفعّلة</div><div style="margin:8px 0"></div>
-    ${mine.length ? mine.map(c=>`<div class="lesson"><div class="n">✓</div><div class="inf"><b>${esc(c.title)}</b></div><a class="btn pri sm" href="#/course/${c.id}">ادخل</a></div>`).join("") : '<div class="empty">لسه مفيش كورسات مفعّلة</div>'}
+    ${mine.length ? mine.map(c=>`<div class="lesson"><div class="n">✓</div><div class="inf"><b>${esc(c.title)}</b>${getProg(c.id).filter(i=>i<c.lessons.length).length===c.lessons.length?'<br><span class="badge done">🏅 أكملت الكورس</span>':`<div class="pbar"><i style="width:${Math.round(getProg(c.id).filter(i=>i<c.lessons.length).length/c.lessons.length*100)}%"></i></div>`}</div><a class="btn pri sm" href="#/course/${c.id}">ادخل</a></div>`).join("") : '<div class="empty">لسه مفيش كورسات مفعّلة</div>'}
     <div class="sec-t" style="font-size:1.05rem;margin-top:18px">طلبات الدفع</div><div style="margin:8px 0"></div>
     ${S.myPayments.length ? S.myPayments.map(p=>`<div class="trow"><div class="top"><b>${esc(course(p.courseId)?course(p.courseId).title:p.courseId)}</b>${pBadge(p.status)}</div><small>${new Date(p.ts).toLocaleString("ar-EG")} · ${esc(p.method)}</small></div>`).join("") : '<div class="empty">مفيش طلبات</div>'}
   </div></section>`;
