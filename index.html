@@ -152,6 +152,7 @@ footer .lg a{color:#cfe3e0;margin-left:12px;font-size:.85rem}
 .chip{padding:9px 16px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:.86rem;color:var(--muted)}
 .chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
 .poster-wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.spin-sm{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-weight:700;padding:28px 10px;font-size:.95rem}
 #pCv{width:100%;max-width:400px;height:auto;border-radius:18px;box-shadow:0 10px 30px rgba(15,94,92,.22);touch-action:none;background:#0b3d3c;display:block}
 .poster-ctl{flex:1;min-width:240px;max-width:320px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
 .poster-ctl .field:last-of-type{margin-bottom:12px}
@@ -296,13 +297,38 @@ const CONFIG = {
 };
 /* ================================================================ */
 
+/* لو فايربيز مش متاح (شبكة بطيئة أو محجوبة) الموقع يعرض محتواه الثابت بدل ما يفضل فاضي */
+if (typeof firebase === "undefined"){
+  (function(){
+    function Ref(){}
+    Ref.prototype.child=function(){ return new Ref(); };
+    Ref.prototype.once=function(){ return Promise.resolve({ val:function(){ return null; } }); };
+    Ref.prototype.set=function(){ return Promise.resolve(); };
+    Ref.prototype.update=function(){ return Promise.resolve(); };
+    Ref.prototype.remove=function(){ return Promise.resolve(); };
+    Ref.prototype.push=function(){ return new Ref(); };
+    var noopAuth={
+      currentUser:null,
+      onAuthStateChanged:function(){ return function(){}; },
+      signInWithEmailAndPassword:function(){ return Promise.reject(new Error("offline")); },
+      createUserWithEmailAndPassword:function(){ return Promise.reject(new Error("offline")); },
+      signOut:function(){ return Promise.resolve(); }
+    };
+    window.firebase={
+      initializeApp:function(){ return {}; },
+      auth:function(){ return noopAuth; },
+      database:function(){ return { ref:function(){ return new Ref(); } }; }
+    };
+  })();
+}
 firebase.initializeApp(CONFIG.FIREBASE);
 const auth = firebase.auth();
 const db = firebase.database();
 
 /* ---- App state ---- */
 const S = {
-  ready:false,
+  ready:true,        /* الصفحة بتترسم فورًا؛ البيانات بتكمّل بعدين */
+  dataReady:false,
   user:null,          // firebase user
   isAdmin:false,
   profile:null,       // {name, phone, active:{cid:true}}
@@ -447,6 +473,7 @@ auth.onAuthStateChanged(async u=>{
     try{ await loadMine(); }catch(e){}
     if(S.isAdmin){ try{ await loadAdmin(); }catch(e){} }
   }
+  S.dataReady = true;
   S.ready = true;
   route();
 });
@@ -1062,6 +1089,7 @@ async function doAuth(){
 async function logout(){ await auth.signOut(); location.hash="#/"; toast("سجلت الخروج"); }
 
 function vMe(){
+  if(!S.dataReady) return '<section><div class="wrap" style="max-width:420px"><div class="spin-sm">⏳ بنجهّز حسابك…</div></div></section>';
   if(!S.user){ location.hash="#/login"; return ""; }
   if(S.isAdmin){ location.hash="#/admin"; return ""; }
   const prof = S.profile || {name:"", phone:""};
@@ -1081,6 +1109,7 @@ function pBadge(s){ return s==="pending"?'<span class="badge pend">قيد الم
 /* ---------- Admin ---------- */
 let adminTab = "payments";
 function vAdmin(){
+  if(!S.dataReady) return '<section><div class="wrap" style="max-width:420px"><div class="spin-sm">⏳ بنحمّل بيانات لوحة التحكم…</div></div></section>';
   if(!S.isAdmin){
     if(S.user) return `<section><div class="wrap" style="max-width:380px">
       <div class="sec-t">لوحة التحكم</div><div class="sec-s">خاصة بإدارة المركز فقط</div>
@@ -1347,8 +1376,10 @@ async function saveSettings(){
   }catch(e){ toast("حصل خطأ في الحفظ"); }
 }
 
+route();                      /* المحتوى الثابت يظهر فورًا */
 loadSiteCfg().finally(()=>{ applyBanner(); route(); });
-route();
+/* شبكة الأمان: لو فايربيز ما ردّش خالص، الصفحة تفضل شغالة بمحتواها الثابت */
+setTimeout(()=>{ if(!S.dataReady){ S.dataReady = true; route(); } }, 9000);
 </script>
 </body>
 </html>
