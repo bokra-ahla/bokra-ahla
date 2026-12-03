@@ -521,15 +521,37 @@ function pRoundPath(ctx,x,y,w,h,r){
   ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
   ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
 }
+var POSTER_FOOT = { line1:"دكتورة / سارة الضويني", line2:"مركز بكره أحلى للتدريب والاستشارات" };
+function footH(S){ return Math.round(S.W * 0.07); }
+function drawFooter(ctx, S, fh){
+  var y0 = S.H, y1 = S.H + fh;
+  var fg = ctx.createLinearGradient(0, y0, 0, y1);
+  fg.addColorStop(0, "#133461"); fg.addColorStop(1, "#0a2247");
+  ctx.fillStyle = fg; ctx.fillRect(0, y0, S.W, fh);
+  var gr = ctx.createLinearGradient(0, y0, S.W, y0);
+  gr.addColorStop(0, "#a37d16"); gr.addColorStop(.5, "#f8e7ad"); gr.addColorStop(1, "#a37d16");
+  ctx.fillStyle = gr; ctx.fillRect(0, y0, S.W, Math.max(3, Math.round(fh*0.05)));
+  ctx.save();
+  ctx.textAlign = "center"; ctx.direction = "rtl"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#f8e7ad";
+  ctx.font = "700 " + Math.round(fh*0.36) + "px Tajawal";
+  ctx.fillText(POSTER_FOOT.line1, S.W/2, y0 + fh*0.36);
+  ctx.fillStyle = "rgba(255,255,255,.93)";
+  ctx.font = "500 " + Math.round(fh*0.24) + "px Tajawal";
+  ctx.fillText(POSTER_FOOT.line2, S.W/2, y0 + fh*0.73);
+  ctx.restore();
+}
 function drawPoster(){
   var cv = document.getElementById("pCv"); if(!cv) return;
   var S = curStyle();
-  if(cv.width !== S.W || cv.height !== S.H){ cv.width = S.W; cv.height = S.H; }
+  var fh = footH(S), CH = S.H + fh;
+  if(cv.width !== S.W || cv.height !== CH){ cv.width = S.W; cv.height = CH; }
   var ctx = cv.getContext("2d");
-  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,S.W,S.H);
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,S.W,CH);
   var bg = styleImg(S);
   if(bg) ctx.drawImage(bg,0,0,S.W,S.H);
   else { ctx.fillStyle="#0b2a4a"; ctx.fillRect(0,0,S.W,S.H); }
+  drawFooter(ctx, S, fh);
 
   var f = S.frame;
   ctx.save(); pRoundPath(ctx,f.x,f.y,f.w,f.h,f.r); ctx.clip();
@@ -552,9 +574,14 @@ function drawPoster(){
   if(n){
     var b = S.bar;
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.direction = "rtl";
-    var fs = Math.max(10, Math.round(b.h*0.74)), min = Math.max(9, Math.round(b.h*0.40));
+    var fs = Math.max(10, Math.round(b.h*0.95)), min = 8;
     ctx.font = "700 " + fs + "px Tajawal";
-    while(fs > min && ctx.measureText(n).width > b.w*0.92){ fs -= 1; ctx.font = "700 " + fs + "px Tajawal"; }
+    var m = ctx.measureText(n);
+    while(fs > min){
+      var hgt = (m.actualBoundingBoxAscent || fs*0.75) + (m.actualBoundingBoxDescent || fs*0.28);
+      if(m.width <= b.w*0.92 && hgt <= b.h*0.94) break;
+      fs -= 1; ctx.font = "700 " + fs + "px Tajawal"; m = ctx.measureText(n);
+    }
     ctx.fillStyle = S.ink || "#f6dfa0";
     ctx.fillText(n, b.x + b.w/2, b.y + b.h/2 + Math.round(b.h*0.02));
     ctx.textBaseline = "alphabetic";
@@ -614,7 +641,7 @@ function vPoster(){
     <div class="sec-s">اختار التصميم، ارفع صورتك، اكتب اسمك، ونزّل البوستر — كله بيتعمل على جهازك، من غير رفع ولا تسجيل.</div>
     <div class="chips">${POSTER_STYLES.map((x,i)=>`<button class="chip pchip${i===PS.style?' on':''}" onclick="posterInit(${i})">${esc(x.label)}</button>`).join("")}</div>
     <div class="poster-wrap">
-      <canvas id="pCv" width="${curStyle().W}" height="${curStyle().H}"></canvas>
+      <canvas id="pCv" width="${curStyle().W}" height="${curStyle().H + footH(curStyle())}"></canvas>
       <div class="poster-ctl">
         <div class="field"><label>صورتك</label><input type="file" id="pFile" accept="image/*" onchange="posterFile(this)"></div>
         <div class="field"><label>تكبير وتصغير الصورة</label><input type="range" id="pZoom" min="100" max="300" value="${Math.round(PS.zoom*100)}" oninput="posterZoom(this.value)"></div>
