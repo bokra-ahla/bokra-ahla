@@ -533,12 +533,12 @@ function drawFooter(ctx, S, fh){
   ctx.fillStyle = gr; ctx.fillRect(0, y0, S.W, Math.max(3, Math.round(fh*0.05)));
   ctx.save();
   ctx.textAlign = "center"; ctx.direction = "rtl"; ctx.textBaseline = "middle";
-  ctx.fillStyle = "#f8e7ad";
-  ctx.font = "700 " + Math.round(fh*0.36) + "px Tajawal";
-  ctx.fillText(POSTER_FOOT.line1, S.W/2, y0 + fh*0.36);
-  ctx.fillStyle = "rgba(255,255,255,.93)";
-  ctx.font = "500 " + Math.round(fh*0.24) + "px Tajawal";
-  ctx.fillText(POSTER_FOOT.line2, S.W/2, y0 + fh*0.73);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 " + Math.round(S.W*0.0222) + "px Tajawal";
+  ctx.fillText(POSTER_FOOT.line1, S.W/2, y0 + fh*0.38);
+  ctx.fillStyle = "rgba(255,255,255,.95)";
+  ctx.font = "500 " + Math.round(S.W*0.0154) + "px Tajawal";
+  ctx.fillText(POSTER_FOOT.line2, S.W/2, y0 + fh*0.77);
   ctx.restore();
 }
 function drawPoster(){
