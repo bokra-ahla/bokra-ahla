@@ -358,7 +358,7 @@ function toArr(x){ return Array.isArray(x) ? x.filter(v=>v!=null) : (x && typeof
 function getCourses(){
   if(S.content && S.content.init && S.content.init.courses){
     return Object.keys(S.content.courses||{}).map(k=>Object.assign({id:k}, S.content.courses[k])).sort((a,b)=>(a.order||0)-(b.order||0))
-      .map(c=>Object.assign({}, c, {lessons:toArr(c.lessons).map(l=>Object.assign({t:"",d:"",free:false,yt:""}, l)), audience:toArr(c.audience), testimonials:toArr(c.testimonials)}));
+      .map(c=>Object.assign({}, c, {lessons:toArr(c.lessons).map(l=>{ const o=Object.assign({t:"",d:"",free:false}, l); delete o.yt; return o; }), audience:toArr(c.audience), testimonials:toArr(c.testimonials)}));
   }
   return CONFIG.COURSES;
 }
@@ -947,15 +947,27 @@ function vCourse(cid){
 function openLesson(cid, i){
   const c = course(cid), l = c.lessons[i];
   const box = document.getElementById("lessonBox");
+  const canWatch = !!(l.free || isActive(cid) || S.isAdmin);
   box.innerHTML = `<div style="margin-top:18px">
     <div class="sec-t" style="font-size:1.1rem">${esc(l.t)}</div>
     <div style="margin:10px 0"></div>
-    ${ ytId(l.yt) ? `<div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/${esc(ytId(l.yt))}" allowfullscreen></iframe></div>`
-            : `<div class="vbox">🎬 فيديو الدرس ده هيترفع قريب (يوتيوب غير مدرج)</div>` }
+    ${ canWatch ? `<div class="vbox" id="lessonVid">⏳ بنجهّز الفيديو…</div>`
+            : `<div class="vbox">🔒 الدرس ده متاح بعد تفعيل الكورس على حسابك</div>` }
     ${ l.fileId ? `<div style="margin:0 0 10px"><button class="btn pri sm" onclick="dlFile('${esc(l.fileId)}')">📎 تحميل: ${esc(l.fileName||"الملف")}</button></div>` : "" }
     ${ isActive(cid) ? `<button class="btn ${getProg(cid).includes(i)?'ghost':'gold'} sm" onclick="toggleDone('${cid}',${i})">${getProg(cid).includes(i)?'شيل علامة الإكمال':'علّم الدرس كمكتمل ✓'}</button>` : "" }
   </div>`;
   box.scrollIntoView({behavior:"smooth"});
+  if(canWatch) loadLessonVideo(cid, i);
+}
+async function loadLessonVideo(cid, i){
+  const el = document.getElementById("lessonVid");
+  if(!el) return;
+  let id = "";
+  try { id = ytId((await db.ref("media/"+cid+"/"+i).once("value")).val() || ""); } catch(e){ id = ""; }
+  if(!id){ const c = course(cid); id = ytId((c && c.lessons[i] && c.lessons[i].yt) || ""); }
+  el.innerHTML = id
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" allowfullscreen></iframe>`
+    : "🎬 فيديو الدرس ده هيترفع قريب (يوتيوب غير مدرج)";
 }
 
 function vPay(cid){
@@ -1087,7 +1099,7 @@ async function doAuth(){
       const n=document.getElementById("lgName").value.trim();
       if(!n){ toast("اكتب اسمك"); btn.disabled=false; return; }
       const cred = await auth.createUserWithEmailAndPassword(phoneEmail(p), pass);
-      await db.ref("members/"+cred.user.uid).set({ name:n, phone:p, createdAt:Date.now(), active:{} });
+      await db.ref("members/"+cred.user.uid).set({ name:n, phone:p, createdAt:Date.now() });
       toast("أهلًا بيك يا "+n.split(" ")[0]+" 👋");
     } else {
       await auth.signInWithEmailAndPassword(phoneEmail(p), pass);
@@ -1301,9 +1313,13 @@ async function courseSave(){
   try{
     await ensureInit("courses");
     const order = EC.isNew ? Object.keys(S.content.courses||{}).length+1 : (S.content.courses[EC.id] && S.content.courses[EC.id].order) || 0;
-    const lessons = EC.lessons.filter(l=>l.t.trim()).map(l=>{ const o={t:l.t.trim(), d:l.d||"", free:!!l.free, yt:ytId(l.yt)||""}; if(l.fileId){ o.fileId=l.fileId; o.fileName=l.fileName||""; } return o; });
+    const kept = EC.lessons.filter(l=>l.t.trim());
+    const lessons = kept.map(l=>{ const o={t:l.t.trim(), d:l.d||"", free:!!l.free}; if(l.fileId){ o.fileId=l.fileId; o.fileName=l.fileName||""; } return o; });
     const obj = { title:EC.title.trim(), desc:EC.desc.trim(), price:EC.price?Number(EC.price):"", audience:EC.audience, lessons, testimonials:(EC.testimonials||[]), order };
     await db.ref("content/courses/"+EC.id).set(obj);
+    const mediaObj = {};
+    kept.forEach((l,idx)=>{ const y = ytId(l.yt||""); if(y) mediaObj[idx] = y; });
+    await db.ref("media/"+EC.id).set(Object.keys(mediaObj).length ? mediaObj : null);
     for(const l of lessons){ if(l.fileId) db.ref("files/"+l.fileId).update({paid:!l.free, course:EC.id}).catch(()=>{}); }
     (EC._drop||[]).forEach(dropFile);
     EC = null; await loadSiteCfg(); route(); toast("اتحفظ الكورس ✓");
